@@ -1,796 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relocation Hub (UAE &amp; KSA) – Bassel Dayoub</title>
-    <!-- Tailwind CSS for styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons pinned to a stable production release -->
-    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-
-        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slide-in-top { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        @keyframes zoom-in-95 { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-        .animate-fade-in { animation: fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
-        .animate-slide-top { animation: slide-in-top 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
-        .animate-zoom-in { animation: zoom-in-95 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-        @media print {
-            .print-hidden { display: none !important; }
-            .print-col-span-12 { grid-column: span 12 / span 12 !important; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-        }
-    </style>
-<style>#toast{bottom:auto!important;top:calc(var(--vis-top,0px) + var(--vis-h,100vh) - 84px)!important}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relocation Hub – Free HR Tool by Bassel Dayoub</title>
+<meta name="description" content="Relocation Hub: free HR tool by Bassel Dayoub. Step-by-step roadmap that takes a new hire from signed offer to residency in the UAE or Saudi Arabia.">
+<meta property="og:title" content="Relocation Hub – Free HR Tool by Bassel Dayoub">
+<meta property="og:description" content="Relocation Hub: free HR tool by Bassel Dayoub. Step-by-step roadmap that takes a new hire from signed offer to residency in the UAE or Saudi Arabia.">
+<meta property="og:image" content="https://basseldayoub.github.io/assets/avatar.jpg">
+<meta property="og:url" content="https://basseldayoub.github.io/relocation-hub.html">
+<link rel="canonical" href="https://basseldayoub.github.io/relocation-hub.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
 </head>
-<body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+<body>
 
-    <div id="app" class="min-h-screen flex flex-col relative">
-        <!-- Header -->
-        <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm print-hidden">
-            <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-                <div class="flex items-center gap-6">
-                    <h1 id="hub-title" class="font-black text-xl tracking-tight uppercase italic text-slate-800">Relocation Hub</h1>
-                    <div class="h-6 w-px bg-slate-200"></div>
-                    <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
-                        <button onclick="setRegion('UAE')" id="region-uae" class="px-3 py-1 text-[10px] font-black rounded-md transition-all">UAE</button>
-                        <button onclick="setRegion('KSA')" id="region-ksa" class="px-3 py-1 text-[10px] font-black rounded-md transition-all">KSA</button>
-                    </div>
-                </div>
-                <div class="flex items-center gap-4">
-                    <span id="ops-badge" class="text-[10px] font-bold px-3 py-1.5 rounded-full border uppercase italic tracking-tighter">Free HR Tool</span>
-                    <div class="flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                        <i data-lucide="tag" class="w-3 h-3 text-slate-500"></i>
-                        <span class="text-[10px] font-mono font-bold text-slate-500 uppercase">VB1.2.1</span>
-                    </div>
-                </div>
-            </div>
-        </header>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">Bassel Dayoub</a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="index.html#tools" class="active">Tools</a>
+        <a href="about.html">About &amp; Resume</a>
+        <a class="nav-cta" href="mailto:bassel.dayoub.ca@gmail.com">Contact</a>
+    </nav>
+  </div>
+</header>
 
-        <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 print:p-0">
-            <!-- Sidebar / Control Panel -->
-            <div class="lg:col-span-3 space-y-6 print-hidden">
-                <!-- Nationality Input -->
-                <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative">
-                    <label class="text-[10px] font-black text-slate-400 uppercase mb-3 block flex items-center gap-2">
-                        <i data-lucide="globe" class="w-3 h-3"></i> Step 1: Nationality
-                    </label>
-                    <div class="relative">
-                        <div onclick="toggleDropdown()" id="nationality-display" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 cursor-pointer flex items-center justify-between outline-none">
-                            <span class="truncate">Select a nationality</span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
-                        </div>
-                        <div id="nationality-dropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-2xl z-[100] overflow-hidden flex flex-col max-h-[300px]">
-                            <div class="p-3 border-b border-slate-100 bg-slate-50">
-                                <input id="nationality-search" oninput="filterNationalities()" placeholder="Search country..." class="w-full bg-white border border-slate-200 rounded-lg py-2 px-3 text-xs outline-none">
-                            </div>
-                            <div id="nationality-list" class="overflow-y-auto flex-1 py-2 custom-scrollbar"></div>
-                        </div>
-                    </div>
-                </div>
+<main>
+  <div class="wrap">
 
-                <!-- Name Input -->
-                <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative">
-                    <label class="text-[10px] font-black text-slate-400 uppercase mb-3 block flex items-center gap-2">
-                        <i data-lucide="user" class="w-3 h-3"></i> Step 2: Employee Name
-                    </label>
-                    <input type="text" id="employee-name-input" oninput="updateName(this.value)" placeholder="Enter name..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 outline-none focus:ring-2 transition-all">
-                </div>
+    <section class="prose">
+      <span class="tag">Free HR tool · UAE &amp; KSA</span>
+      <h1>Relocation Hub</h1>
+      <p class="lead" style="margin-top:1rem">Take a new hire from signed offer to fully onboarded, in one place. The hub builds a tailored visa roadmap and document checklist based on nationality, status, and location.</p>
+      <p style="margin-top:0.8rem"><strong>Who it's for:</strong> People Operations teams relocating hires to the UAE or Saudi Arabia, and the new hires themselves.</p>
+    </section>
 
-                <!-- Personal Status (Single / Family) Toggle -->
-                <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative">
-                    <label class="text-[10px] font-black text-slate-400 uppercase mb-3 block flex items-center gap-2">
-                        <i data-lucide="users" class="w-3 h-3"></i> Step 3: Personal Status
-                    </label>
-                    <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-                        <button onclick="setStatus('single')" id="status-single" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-white shadow-sm text-emerald-600">Single</button>
-                        <button onclick="setStatus('family')" id="status-family" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-slate-600">With Family</button>
-                    </div>
-                </div>
+    <section>
+      <p class="section-label">How to use it</p>
+      <ol class="steps">
+        <li><strong>Enter the hire's profile</strong>Nationality, name, marital status, current location, and degree attestation.</li>
+        <li><strong>Follow the roadmap</strong>Seven stages from job offer and MOHRE approval to medical test, Emirates ID, and residency.</li>
+        <li><strong>Print and share</strong>Export the full roadmap for the new hire and the hiring manager.</li>
+      </ol>
+    </section>
 
-                <!-- Case Type Selector -->
-                <div id="case-type-container" class="space-y-2"></div>
+    <section class="tool-wide">
+      <div class="tool-bar">
+        <p class="section-label" style="margin:0">Try it</p>
+        <a class="btn" href="tools/relocation-hub.html" target="_blank" rel="noopener">Open full screen ↗</a>
+      </div>
+      <iframe class="tool-frame" data-fit="content" src="tools/relocation-hub.html" title="Relocation Hub"></iframe>
+    </section>
 
-                <!-- Attestation Logic -->
-                <div id="attestation-block" class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm hidden">
-                    <label class="text-[10px] font-black text-slate-400 uppercase mb-4 block flex items-center gap-2">
-                        <i data-lucide="graduation-cap" class="w-3 h-3"></i> Step 5: Degree Attestation
-                    </label>
-                    <div class="space-y-2">
-                        <button onclick="setAttestation(true)" id="btn-attested" class="w-full flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all bg-slate-50 border-slate-200">
-                            Fully Attested <i data-lucide="check-circle-2" class="w-4 h-4 hidden" id="icon-attested"></i>
-                        </button>
-                        <button onclick="setAttestation(false)" id="btn-not-attested" class="w-full flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all bg-slate-50 border-slate-200">
-                            Not Attested <i data-lucide="x" class="w-4 h-4 hidden" id="icon-not-attested"></i>
-                        </button>
-                    </div>
-                </div>
+    <section>
+      <div class="note warn"><span>⚠️</span><p><strong>Important:</strong> Immigration rules and fees change often. Use this as a planning aid and confirm each step with the official authority or your immigration advisor.</p></div>
+    </section>
+    <section>
+      <div class="card">
+        <p class="section-label">At a glance</p>
+        <ul class="plain-list">
+          <li>Countries<span class="sub">United Arab Emirates (Dubai, Abu Dhabi) and Saudi Arabia (Riyadh, Jeddah)</span></li>
+          <li>Covers<span class="sub">Document checklist, visa and immigration steps, onboarding timeline</span></li>
+          <li>What it shows<span class="sub">Global mobility and immigration process design, end to end</span></li>
+        </ul>
+      </div>
+    </section>
 
-                <!-- Attestation Plan Logic -->
-                <div id="attestation-plan-block" class="bg-white p-5 rounded-[1.5rem] border border-amber-200 shadow-sm hidden animate-slide-top">
-                    <label class="text-[10px] font-black text-amber-600 uppercase mb-4 block flex items-center gap-2">
-                        <i data-lucide="help-circle" class="w-3 h-3"></i> Step 6: Attestation Plan
-                    </label>
-                    <div class="space-y-2">
-                        <button onclick="setPlan('yes')" id="plan-yes" class="w-full text-left p-3 rounded-xl border text-[11px] font-bold transition-all bg-slate-50 border-slate-200">Yes will attest</button>
-                        <button onclick="setPlan('tbc')" id="plan-tbc" class="w-full text-left p-3 rounded-xl border text-[11px] font-bold transition-all bg-slate-50 border-slate-200">To be confirmed</button>
-                        <button onclick="setPlan('none')" id="plan-none" class="w-full text-left p-3 rounded-xl border text-[11px] font-bold transition-all bg-slate-50 border-slate-200">No need now</button>
-                    </div>
-                </div>
+    <section>
+      <div class="cta-row">
+        <a class="btn" href="index.html#tools">← All tools</a>
+        <a class="btn primary" href="mailto:bassel.dayoub.ca@gmail.com">Questions? Email me</a>
+      </div>
+    </section>
 
-                <!-- Compliance Card -->
-                <div id="compliance-card" class="rounded-[1.5rem] p-6 text-white shadow-lg">
-                    <h4 class="text-[10px] font-black uppercase mb-4 flex items-center gap-2 opacity-80"><i data-lucide="info" class="w-4 h-4"></i> Hub Compliance</h4>
-                    <div id="compliance-list" class="space-y-4"></div>
-                </div>
-            </div>
+  </div>
+</main>
 
-            <!-- Content Area -->
-            <div id="main-content" class="lg:col-span-9 space-y-6 print:col-span-12">
-                <!-- Mode Switcher -->
-                <div class="flex bg-white p-1 rounded-2xl border border-slate-200 shadow-sm mb-6 print-hidden">
-                    <button onclick="setMode('workflow')" id="mode-workflow" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all">
-                        <i data-lucide="layers" class="w-4 h-4"></i> Operational Workflow
-                    </button>
-                    <button onclick="setMode('email')" id="mode-email" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all">
-                        <i data-lucide="mail" class="w-4 h-4"></i> Email Communication
-                    </button>
-                </div>
-
-                <div id="view-container" class="animate-fade-in"></div>
-            </div>
-        </main>
-
-        <!-- Toast Notification -->
-        <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl z-[200] flex items-center gap-3 font-bold text-sm">
-            <i id="toast-icon" data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
-            <span id="toast-text">Action Success</span>
-        </div>
+<footer class="site-footer" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Let's talk</h2>
+      <p>Open to HR Generalist, People Operations, and HRBP roles in Montréal and across Canada.</p>
+      <p class="copyright">© <span id="year">2026</span> Bassel Dayoub · Montréal / Laval, Québec</p>
     </div>
+    <div class="footer-links">
+      <a href="mailto:bassel.dayoub.ca@gmail.com">bassel.dayoub.ca@gmail.com</a>
+      <a href="https://www.linkedin.com/in/bassel-dayoub" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="assets/Bassel_Dayoub_Resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a>
+    </div>
+  </div>
+</footer>
 
-    <script>
-        // --- Hub Constants ---
-        const APP_VERSION = "VB1.2.1";
-        const STORAGE_KEY = "your_company_relocation_hub_state_v1";
-
-        const ALL_NATIONALITIES = ["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Italy", "Ivory Coast", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Solomar", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"];
-
-        const GLOBAL_DOCS = [
-            { id: "passport", label: "Employee Passport (Validity > 6 months)" },
-            { id: "passport_cover", label: "Passport cover page" },
-            { id: "photo", label: "Employee's personal photo (White background)" },
-            { id: "mobile", label: "Mobile number" }
-        ];
-
-        const UAE_CONFIG = {
-            id: "UAE", headerTitle: "UAE Relocation Hub", primaryColor: "emerald", accentColor: "#10b981",
-            cases: [
-                { id: 'outside', title: 'From Outside UAE', icon: 'map-pin', description: 'Standard recruitment for candidates residing outside the United Arab Emirates.', requirements: { degreeAttestation: 'required' }, steps: [
-                    { id: 'signing', label: 'Job Offer & Signing', actions: ['System Check: Verify quota availability in the MOHRE system', 'Action: Send Email to PRO (PRO company)', 'Action: PRO shares the UAE MOHRE contract', 'Action: Send the contract to the employee for signature', 'Action: Inform the PRO once signed'] },
-                    { id: 'mohre_app', label: 'MOHRE Approval', actions: ['Timeline: Wait for 1-5 working days for MOHRE update', 'Verification: Check status on company account directly'] },
-                    { id: 'evisa', label: 'Entry Permit (e-Visa)', actions: ['PRO applies through ICP Smart Channels', 'Email e-Visa to candidate with instructions'] },
-                    { id: 'travel', label: 'Entry into UAE', actions: ['Employee books flight or Your company office manager supports travel'] },
-                    { id: 'medical', label: 'Medical Fitness Test', actions: ['PRO books VIP appointment at SmartSaleem', 'Monitor result on DHA app'] },
-                    { id: 'biometrics', label: 'EID Biometrics', actions: ['PRO schedules ICP center appointment', 'Employee carries original passport and medical result'] },
-                    { id: 'stamping', label: 'Digital Residency Issuance', actions: ['Submit medical and EID to ICP', 'PRO shares eResidency copy', 'EID shipped in 3-7 days'] }
-                ], documents: [...GLOBAL_DOCS, { id: 'degree', label: 'Attested Degree' }] },
-                { id: 'visit', title: 'Inside (Visit Visa)', icon: 'search', description: 'Transitioning from a Tourist/Visit visa to residency.', requirements: { degreeAttestation: 'required' }, steps: [
-                    { id: 'mohre_offer', label: 'MOHRE Job Offer & Approval', actions: ['System Check: Quota availability', 'Timeline: 1-5 working days'] },
-                    { id: 'status_change', label: 'In-Country Status Change', actions: ['PRO handles status adjustment', 'Share change status copy'] },
-                    { id: 'med', label: 'Medical Fitness Test', actions: ['SmartSaleem VIP process'] },
-                    { id: 'final', label: 'Visa Finalization', actions: ['Digital residency activation and EID shipping'] }
-                ], documents: [...GLOBAL_DOCS, { id: 'degree', label: 'Attested Degree' }, { id: 'visit_visa', label: 'Visit Visa Copy' }] },
-                { id: 'spouse', title: 'Inside (Dependent / Spouse)', icon: 'heart', description: 'Working while remaining under family sponsorship.', requirements: { degreeAttestation: 'not_required' }, features: { nocTemplate: true }, steps: [
-                    { id: 'noc', label: 'NOC Preparation', actions: ['Draft NOC template', 'Collect sponsor signature and EID'] },
-                    { id: 'wp', label: 'MOHRE Work Permit', actions: ['Notify PRO to start Dependent WP process'] }
-                ], documents: [...GLOBAL_DOCS, { id: 'noc_doc', label: 'NOC Letter (Signed)' }, { id: 'marriage', label: 'Attested Marriage Certificate' }] }
-            ],
-            compliance: [{ id: 'iloe', title: 'ILOE Enrollment', text: 'Mandatory registration for unemployment insurance within 120 days of visa issuance.' }]
-        };
-
-        const KSA_CONFIG = {
-            id: "KSA", headerTitle: "KSA Relocation Hub", primaryColor: "green", accentColor: "#059669",
-            cases: [
-                { id: 'outside-ksa', title: 'From Outside KSA', icon: 'globe', description: 'Recruitment process via Enjaz/Qiwa system for overseas candidates.', requirements: { degreeAttestation: 'required' }, steps: [
-                    { id: 'qiwa', label: 'Qiwa Contract', actions: ['Upload contract to Qiwa portal', 'Employee signs digitally via Absher'] },
-                    { id: 'svp', label: 'SVP Verification', actions: ['Initiate Saudi Professional Verification for technical roles', 'Wait for certificate issuance'] },
-                    { id: 'enjaz', label: 'Enjaz Visa Process', actions: ['PRO initiates Enjaz application', 'Share Enjaz/MoFA number with candidate'] },
-                    { id: 'vfs', label: 'VFS Tasheer Stamping', actions: ['Candidate attends VFS for biometrics', 'Wait for passport stamping'] },
-                    { id: 'travel', label: 'Travel & Entry', actions: ['Book flight to KSA', 'Candidate enters via Boarding Entry Number'] },
-                    { id: 'iqama_med', label: 'KSA Medical Test', actions: ['Efada report uploaded directly to MoH system'] },
-                    { id: 'iqama_iss', label: 'Iqama Issuance', actions: ['Pay SADAD fees', 'Issue via Muqeem portal'] }
-                ], documents: [...GLOBAL_DOCS, { id: 'degree', label: 'Attested Degree (SACM & MoFA)' }, { id: 'gamca', label: 'Gamca Medical' }, { id: 'police', label: 'Police Clearance' }] },
-                { id: 'ksa-transfer', title: 'Inside (Company Transfer)', icon: 'user-check', description: 'Local sponsorship transfer (Kafala) between companies.', requirements: { degreeAttestation: 'not_required' }, steps: [
-                    { id: 'qiwa_req', label: 'Qiwa Transfer Request', actions: ['Your company initiates request on Qiwa', 'Employee approves via their account'] },
-                    { id: 'old_app', label: 'Old Employer Approval', actions: ['Current sponsor approves transfer', 'System status updates to "Under Process"'] },
-                    { id: 'sadad', label: 'SADAD Fee Payment', actions: ['Pay transfer fees via banking portal'] },
-                    { id: 'muqeem', label: 'Iqama Issuance', actions: ['Update residency details on Muqeem portal'] }
-                ], documents: [...GLOBAL_DOCS, { id: 'iqama', label: 'Current Iqama Copy' }] },
-                { id: 'ksa-family', title: 'Inside (Family Sponsor)', icon: 'heart', description: 'Transitioning from dependent status to employment sponsorship.', requirements: { degreeAttestation: 'required' }, steps: [
-                    { id: 'noc', label: 'NOC from Family Sponsor', actions: ['Draft NOC from current sponsor (Head of household)', 'Upload to MHRSD systems'] },
-                    { id: 'qiwa_offer', label: 'Qiwa Job Offer', actions: ['Accept digital contract on Qiwa portal'] },
-                    { id: 'medical', label: 'KSA Medical Test', actions: ['Attend authorized center for Efada report'] }
-                ], documents: [...GLOBAL_DOCS, { id: 'iqama', label: 'Current Iqama Copy' }, { id: 'noc_doc', label: 'Family Sponsor NOC' }] }
-            ],
-            compliance: [
-                { id: 'qiwa', title: 'Qiwa Portal', text: 'All labor contracts must be registered and authenticated via Qiwa.' },
-                { id: 'gosi', title: 'GOSI Registration', text: 'Social insurance registration must be completed within 15 days.' }
-            ]
-        };
-
-        const EMAIL_TEMPLATES = [
-            { id: 'UAE_SINGLE', country: 'UAE', status: 'single', subject: 'Next steps for your UAE employment visa', content: `Hi {{Employee First Name}},\n\nIt was great meeting you. Below is an overview of the UAE visa process.\n\n{{Process Table}}\n\nRequired Documents (Employee)\n• Passport details & cover page\n• Photo (white background)\n• UAE mobile number\n{{Degree Info}}\n\nOpen Points\n{{Open Points / Notes}}\n\nBest regards,\nPeople Operations` },
-            { id: 'UAE_FAMILY', country: 'UAE', status: 'family', subject: 'Next steps for your UAE visa and family sponsorship', content: `Hi {{Employee First Name}},\n\nWe will proceed with your employment visa first, and once finalized, we will begin family sponsorship.\n\n{{Process Table}}\n\nRequired Documents (Employee)\n• Passport details and cover page\n• Photo (white background)\n{{Degree Info}}\n\n{{Family Docs Section}}\n\nOpen Points\n{{Open Points / Notes}}\n\nBest regards,\nPeople Operations` },
-            { id: 'KSA_SINGLE', country: 'KSA', status: 'single', subject: 'Next steps for your Saudi Arabia work visa', content: `Hi {{Employee First Name}},\n\nBelow is an overview of the KSA work visa process.\n\n{{Process Table}}\n\nRequired Documents (Employee)\n• Passport (valid for 6 months)\n• Border Number / Border copy\n• Gamca Medical Report (if applicable)\n{{Degree Info}}\n\nOpen Points\n{{Open Points / Notes}}\n\nBest regards,\nPeople Operations` }
-        ];
-
-        // --- STREAMING_CHUNK:Initializing state variables... ---
-        // --- State Management ---
-        let state = {
-            region: 'UAE', mode: 'workflow', activeTab: 'outside',
-            nationality: 'Select a nationality', employeeName: '', 
-            status: 'single', // 'single' or 'family'
-            isAttested: null, attestationPlan: null, 
-            completedSteps: {}, expandedStep: null, 
-            searchQuery: '', isDropdownOpen: false
-        };
-
-        // --- Persistent Saving ---
-        function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
-
-        function loadState() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try {
-                    const parsed = JSON.parse(saved);
-                    
-                    // Validate region
-                    if (parsed.region === 'UAE' || parsed.region === 'KSA') {
-                        state.region = parsed.region;
-                    } else {
-                        state.region = 'UAE';
-                    }
-
-                    // Validate activeTab against config cases
-                    const config = state.region === 'UAE' ? UAE_CONFIG : KSA_CONFIG;
-                    const validTabs = config.cases.map(c => c.id);
-                    if (validTabs.includes(parsed.activeTab)) {
-                        state.activeTab = parsed.activeTab;
-                    } else {
-                        state.activeTab = validTabs[0];
-                    }
-
-                    // Validate Status
-                    if (parsed.status === 'single' || parsed.status === 'family') {
-                        state.status = parsed.status;
-                    } else {
-                        state.status = 'single';
-                    }
-
-                    // Validate Mode
-                    if (parsed.mode === 'workflow' || parsed.mode === 'email') {
-                        state.mode = parsed.mode;
-                    } else {
-                        state.mode = 'workflow';
-                    }
-
-                    state.nationality = parsed.nationality || 'Select a nationality';
-                    state.employeeName = parsed.employeeName || '';
-                    state.isAttested = parsed.isAttested !== undefined ? parsed.isAttested : null;
-                    state.attestationPlan = parsed.attestationPlan !== undefined ? parsed.attestationPlan : null;
-                    state.completedSteps = parsed.completedSteps || {};
-
-                    // Update input value physically
-                    const inputEl = document.getElementById('employee-name-input');
-                    if (inputEl) inputEl.value = state.employeeName;
-                } catch (e) {
-                    console.error("Failed to load local storage state", e);
-                }
-            }
-        }
-
-        // --- Escape Utility ---
-        function escapeHTML(str) {
-            if (!str) return '';
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag] || tag));
-        }
-
-        // --- Dynamic Theming ---
-        function getThemeClasses() {
-            if (state.region === 'UAE') {
-                return {
-                    text: 'text-emerald-600',
-                    bg: 'bg-emerald-600',
-                    bgHover: 'hover:bg-emerald-50',
-                    bgLight: 'bg-emerald-50',
-                    border: 'border-emerald-500',
-                    borderLight: 'border-emerald-100',
-                    focusRing: 'focus:ring-emerald-500/20',
-                    textActive: 'text-emerald-700',
-                    badgeBg: 'bg-emerald-50',
-                    badgeBorder: 'border-emerald-100'
-                };
-            } else {
-                return {
-                    text: 'text-green-700',
-                    bg: 'bg-green-700',
-                    bgHover: 'hover:bg-green-50',
-                    bgLight: 'bg-green-50',
-                    border: 'border-green-600',
-                    borderLight: 'border-green-200',
-                    focusRing: 'focus:ring-green-500/20',
-                    textActive: 'text-green-800',
-                    badgeBg: 'bg-green-50',
-                    badgeBorder: 'border-green-200'
-                };
-            }
-        }
-
-        // --- STREAMING_CHUNK:Configuring state handlers... ---
-        // --- Handlers ---
-        function setRegion(reg) {
-            state.region = reg;
-            const config = reg === 'UAE' ? UAE_CONFIG : KSA_CONFIG;
-            state.activeTab = config.cases[0].id;
-            state.isAttested = null; state.attestationPlan = null;
-            state.completedSteps = {}; state.expandedStep = null;
-            saveState();
-            render();
-        }
-
-        function setMode(m) { state.mode = m; saveState(); render(); }
-        
-        function updateName(n) { 
-            state.employeeName = n; 
-            saveState();
-            const activeCase = getActiveCase();
-            renderContent(activeCase);
-        }
-        
-        function setStatus(s) { 
-            state.status = s; 
-            saveState(); 
-            render(); 
-        }
-
-        function setAttestation(v) { state.isAttested = v; state.attestationPlan = null; saveState(); render(); }
-        function setPlan(id) { state.attestationPlan = id; saveState(); render(); }
-        
-        function toggleDropdown() { 
-            state.isDropdownOpen = !state.isDropdownOpen; 
-            if (state.isDropdownOpen) {
-                state.searchQuery = "";
-                renderNationalityList();
-                const searchInput = document.getElementById('nationality-search');
-                if (searchInput) {
-                    searchInput.value = "";
-                    setTimeout(() => searchInput.focus(), 25);
-                }
-            }
-            render(); 
-        }
-        
-        function selectNationality(n) { 
-            state.nationality = n; 
-            state.isDropdownOpen = false; 
-            state.searchQuery = ""; 
-            saveState(); 
-            render(); 
-        }
-        
-        function toggleStep(id) { 
-            const key = `${state.region}-${state.activeTab}-${id}`; 
-            state.completedSteps[key] = !state.completedSteps[key]; 
-            saveState(); 
-            render(); 
-        }
-        
-        function toggleExpand(idx) { 
-            state.expandedStep = state.expandedStep === idx ? null : idx; 
-            render(); 
-        }
-
-        function filterNationalities() {
-            state.searchQuery = document.getElementById('nationality-search').value.toLowerCase();
-            renderNationalityList();
-        }
-
-        function getActiveCase() {
-            const config = state.region === 'UAE' ? UAE_CONFIG : KSA_CONFIG;
-            const base = config.cases.find(c => c.id === state.activeTab) || config.cases[0];
-            let steps = [...base.steps];
-            let docs = [...base.documents];
-
-            if (state.region === 'UAE' && state.isAttested === false && state.attestationPlan === 'yes') {
-                steps = [{ id: 'attest_proc', label: 'Degree Attestation Process (Vendor)', actions: ['Send email to relocation vendors (XXX & YYY)', 'Hold for cost quotations', 'Candidate confirms vendor selection', 'Gate: Workflow starts ONLY after fully attested copy is received'] }, ...steps];
-            }
-            if (state.nationality === 'India' || state.nationality === 'Pakistan') {
-                docs.push({ id: 'home_id', label: 'Employee National ID (Home Country)' });
-            }
-            if (state.isAttested === true) {
-                docs = docs.map(d => d.id === 'degree' ? { ...d, label: 'Fully Attested Degree Certificate' } : d);
-            }
-            return { ...base, steps, documents: docs };
-        }
-
-        function selectedTemplate() {
-            if (state.region === 'KSA') return EMAIL_TEMPLATES.find(t => t.id === 'KSA_SINGLE');
-            let stat = state.status === 'family' ? 'family' : 'single';
-            return EMAIL_TEMPLATES.find(t => t.country === 'UAE' && t.status === stat) || EMAIL_TEMPLATES[0];
-        }
-
-        // --- STREAMING_CHUNK:Rendering sidebar and dropdowns... ---
-        // --- Render Engine ---
-        function render() {
-            const config = state.region === 'UAE' ? UAE_CONFIG : KSA_CONFIG;
-            const activeCase = getActiveCase();
-            const colors = getThemeClasses();
-
-            document.getElementById('hub-title').innerText = config.headerTitle;
-            document.getElementById('region-uae').className = `px-3 py-1 text-[10px] font-black rounded-md transition-all ${state.region === 'UAE' ? 'bg-white shadow-sm text-emerald-600' : 'text-slate-400 hover:text-slate-600'}`;
-            document.getElementById('region-ksa').className = `px-3 py-1 text-[10px] font-black rounded-md transition-all ${state.region === 'KSA' ? 'bg-white shadow-sm text-green-700' : 'text-slate-400 hover:text-slate-600'}`;
-            document.getElementById('ops-badge').className = `text-[10px] font-bold ${colors.textActive} ${colors.badgeBg} ${colors.badgeBorder} px-3 py-1.5 rounded-full border uppercase italic tracking-tighter`;
-            
-            document.getElementById('nationality-display').querySelector('span').innerText = state.nationality;
-            document.getElementById('nationality-display').querySelector('span').className = state.nationality === 'Select a nationality' ? 'text-slate-400 truncate' : 'text-slate-700 font-semibold truncate';
-            document.getElementById('nationality-dropdown').classList.toggle('hidden', !state.isDropdownOpen);
-
-            // Toggle Personal Status Buttons
-            document.getElementById('status-single').className = `flex-1 py-2 text-xs font-bold rounded-lg transition-all ${state.status === 'single' ? `bg-white shadow-sm ${colors.text}` : 'text-slate-400 hover:text-slate-600'}`;
-            document.getElementById('status-family').className = `flex-1 py-2 text-xs font-bold rounded-lg transition-all ${state.status === 'family' ? `bg-white shadow-sm ${colors.text}` : 'text-slate-400 hover:text-slate-600'}`;
-
-            const caseContainer = document.getElementById('case-type-container');
-            caseContainer.innerHTML = '<p class="text-[10px] font-black text-slate-400 uppercase ml-2 mb-4 tracking-widest">Step 4: Case Type</p>';
-            config.cases.forEach(c => {
-                const btn = document.createElement('button');
-                btn.className = `w-full flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${state.activeTab === c.id ? (state.region === 'UAE' ? 'bg-emerald-600 text-white shadow-lg' : 'bg-green-700 text-white shadow-lg') : 'hover:bg-white text-slate-600'}`;
-                btn.onclick = () => { 
-                    state.activeTab = c.id; 
-                    state.isAttested = null; 
-                    state.attestationPlan = null;
-                    state.expandedStep = null; 
-                    saveState();
-                    render(); 
-                };
-                btn.innerHTML = `<i data-lucide="${c.icon}" class="w-4 h-4 shrink-0"></i><span class="text-xs font-bold text-left leading-tight">${c.title}</span>`;
-                caseContainer.appendChild(btn);
-            });
-
-            const attBlock = document.getElementById('attestation-block');
-            if (activeCase.requirements.degreeAttestation === 'required') {
-                attBlock.classList.remove('hidden');
-                document.getElementById('btn-attested').className = `w-full flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all ${state.isAttested === true ? `${colors.bgLight} ${colors.border} ${colors.text}` : 'bg-slate-50 border-slate-200'}`;
-                document.getElementById('btn-not-attested').className = `w-full flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all ${state.isAttested === false ? 'bg-amber-50 border-amber-500 text-amber-700' : 'bg-slate-50 border-slate-200'}`;
-                document.getElementById('icon-attested').classList.toggle('hidden', state.isAttested !== true);
-                document.getElementById('icon-not-attested').classList.toggle('hidden', state.isAttested !== false);
-            } else { attBlock.classList.add('hidden'); }
-
-            document.getElementById('attestation-plan-block').classList.toggle('hidden', state.isAttested !== false || activeCase.requirements.degreeAttestation === 'not_required');
-            ['yes', 'tbc', 'none'].forEach(p => {
-                const btn = document.getElementById(`plan-${p}`);
-                if(btn) btn.className = `w-full text-left p-3 rounded-xl border text-[11px] font-bold transition-all ${state.attestationPlan === p ? 'bg-amber-100 border-amber-500 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600'}`;
-            });
-
-            const compList = document.getElementById('compliance-list');
-            compList.innerHTML = config.compliance.map(c => `<div class="border-l-2 border-white/30 pl-3"><p class="text-[10px] font-black opacity-60 uppercase mb-1">${c.title}</p><p class="text-[11px] leading-relaxed font-medium">${c.text}</p></div>`).join('');
-
-            document.getElementById('mode-workflow').className = `flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all ${state.mode === 'workflow' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50'}`;
-            document.getElementById('mode-email').className = `flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all ${state.mode === 'email' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50'}`;
-
-            renderContent(activeCase);
-            lucide.createIcons();
-        }
-
-        function renderNationalityList() {
-            const list = document.getElementById('nationality-list');
-            list.innerHTML = "";
-            const colors = getThemeClasses();
-            ALL_NATIONALITIES.filter(n => n.toLowerCase().includes(state.searchQuery)).forEach(n => {
-                const btn = document.createElement('button');
-                btn.className = `w-full text-left px-4 py-2 text-xs font-semibold hover:bg-slate-50 ${state.nationality === n ? colors.text : 'text-slate-600'}`;
-                btn.innerText = n;
-                btn.onclick = () => selectNationality(n);
-                list.appendChild(btn);
-            });
-        }
-
-        // --- STREAMING_CHUNK:Rendering main workflow timeline... ---
-        function renderContent(activeCase) {
-            const container = document.getElementById('view-container');
-            const degreeReq = activeCase.requirements.degreeAttestation === 'required';
-            const canGen = state.nationality !== "Select a nationality" && (!degreeReq || (state.isAttested !== null));
-            const colors = getThemeClasses();
-
-            if (state.mode === 'workflow') {
-                const isNonSkilled = state.region === 'UAE' && state.isAttested === false && state.attestationPlan === 'none';
-                container.innerHTML = `
-                    <div class="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100 animate-fade-in">
-                        <div class="flex flex-wrap gap-2 mb-3">
-                            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase bg-slate-100">${state.nationality}</span>
-                            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase bg-slate-100">${activeCase.title}</span>
-                            ${isNonSkilled ? '<span class="text-[10px] font-black bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full uppercase flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3 inline"></i> Non-Skilled worker</span>' : ''}
-                        </div>
-                        <h2 class="text-3xl font-black mb-10 text-slate-800 tracking-tight italic">Relocation Protocol Workflow</h2>
-                        <div class="grid grid-cols-1 xl:grid-cols-5 gap-10">
-                            <div class="xl:col-span-3 space-y-6">
-                                ${activeCase.steps.map((s, idx) => {
-                                    const key = `${state.region}-${state.activeTab}-${s.id}`;
-                                    const completed = !!state.completedSteps[key];
-                                    const expanded = state.expandedStep === idx;
-                                    return `
-                                        <div class="relative animate-fade-in">
-                                            <div onclick="toggleExpand(${idx})" class="flex gap-6 cursor-pointer p-2 rounded-2xl hover:bg-slate-50 transition-colors ${expanded ? 'bg-slate-50 shadow-inner' : ''}">
-                                                <div onclick="event.stopPropagation(); toggleStep('${s.id}')" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold z-10 transition-all ${completed ? `${colors.bg} text-white` : `bg-white border-2 border-slate-200 text-slate-400`}">
-                                                    ${completed ? '<i data-lucide="check" class="w-4 h-4"></i>' : idx + 1}
-                                                </div>
-                                                <div class="flex-1 pt-1.5 flex items-center justify-between">
-                                                    <p class="text-base font-semibold ${completed ? 'text-slate-400 line-through italic' : 'text-slate-700'}">${s.label}</p>
-                                                    <i data-lucide="${expanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-300"></i>
-                                                </div>
-                                            </div>
-                                            ${expanded ? `
-                                                <div class="ml-14 mt-3 p-6 bg-slate-900 rounded-2xl text-white shadow-lg animate-fade-in border border-slate-700">
-                                                    <p class="text-[10px] font-black uppercase text-slate-400 mb-4 tracking-widest">Internal Protocol Actions</p>
-                                                    <div class="space-y-4">
-                                                        ${s.actions.map(a => `
-                                                            <div class="flex items-start gap-4 text-xs font-medium leading-relaxed">
-                                                                <div class="w-1.5 h-1.5 rounded-full mt-1.5 ${state.region === 'UAE' ? 'bg-emerald-500' : 'bg-green-500'} shrink-0"></div>
-                                                                <span>${a}</span>
-                                                            </div>`).join('')}
-                                                    </div>
-                                                </div>` : ''}
-                                        </div>`;
-                                }).join('')}
-                            </div>
-                            <div class="xl:col-span-2 space-y-6">
-                                <button onclick="printSummary()" ${!canGen ? 'disabled' : ''} class="w-full bg-slate-900 text-white text-xs font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition-all hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed shadow-lg"><i data-lucide="printer" class="w-4 h-4"></i> Print Full Roadmap</button>
-                                <div class="bg-white rounded-[1.5rem] p-6 border border-slate-100 shadow-sm">
-                                    <h4 class="text-[11px] font-black uppercase text-slate-500 mb-6 flex items-center gap-2 tracking-widest italic"><i data-lucide="file-text" class="w-4 h-4"></i> Required Records</h4>
-                                    <ul class="space-y-4">
-                                        ${activeCase.documents.map(d => `
-                                            <li class="flex items-start gap-3 text-sm font-medium text-slate-600">
-                                                <div class="w-2 h-2 rounded-full ${colors.bg} mt-1.5 shrink-0"></div>
-                                                <span>${d.label}</span>
-                                            </li>`).join('')}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>`;
-            } else {
-                if (!canGen) {
-                    container.innerHTML = `
-                        <div class="bg-white rounded-[2rem] p-16 shadow-sm border border-slate-100 min-h-[600px] flex flex-col items-center justify-center gap-4 text-center animate-fade-in">
-                            <div class="p-4 bg-slate-100 rounded-2xl"><i data-lucide="alert-circle" class="w-8 h-8 text-slate-400"></i></div>
-                            <p class="font-black text-slate-700 text-lg">Configuration Required</p>
-                            <p class="text-slate-400 text-sm max-w-xs">Please complete Nationality and Attestation selections to generate candidate communication template.</p>
-                        </div>`;
-                } else {
-                    renderEmailView();
-                }
-            }
-            lucide.createIcons();
-        }
-
-        // --- STREAMING_CHUNK:Compiling personalized email template preview... ---
-        function renderEmailView() {
-            const container = document.getElementById('view-container');
-            const emailBody = getProcessedEmail();
-            const template = selectedTemplate();
-            container.innerHTML = `
-                <div class="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100 min-h-[600px] animate-fade-in">
-                    <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
-                        <div class="flex items-center gap-3">
-                            <div class="p-3 bg-blue-50 text-blue-600 rounded-2xl"><i data-lucide="mail" class="w-6 h-6"></i></div>
-                            <div>
-                                <h2 class="text-xl font-black text-slate-800 tracking-tight italic">Email Template Builder</h2>
-                                <p class="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Ready for candidate communication</p>
-                            </div>
-                        </div>
-                        <button onclick="copyToClipboard()" class="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-lg"><i data-lucide="clipboard" class="w-4 h-4"></i> Copy Email Body</button>
-                    </div>
-                    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-8 relative animate-fade-in">
-                        <div class="absolute top-4 right-6 text-[10px] font-black text-slate-300 uppercase italic">Live Preview</div>
-                        <div class="mb-6 pb-4 border-b border-slate-200">
-                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Subject</span>
-                            <p class="text-slate-900 font-bold text-lg leading-tight">${template.subject}</p>
-                        </div>
-                        <div class="whitespace-pre-wrap text-slate-700 text-sm leading-relaxed font-medium" id="email-preview-content"></div>
-                    </div>
-                </div>`;
-            
-            // XSS Prevention: Safe Text Content Binding instead of innerHTML
-            document.getElementById('email-preview-content').textContent = emailBody;
-            lucide.createIcons();
-        }
-
-        function getProcessedEmail() {
-            const template = selectedTemplate();
-            const activeCase = getActiveCase();
-            if (!template) return "";
-            let text = template.content;
-            let degreeText = ""; let openPointsStr = "None at this stage.";
-
-            if (state.isAttested === true) degreeText = "• Degree certificate (Attested: share clear front and back scans)";
-            else if (state.isAttested === false) {
-                if (state.region === 'UAE' && state.attestationPlan === 'none') {
-                    degreeText = "• Degree certificate (Will not be attested)";
-                    openPointsStr = "Visa Category Note: Processed under a non-skilled worker category as degree attestation is opted out.\n";
-                } else { 
-                    degreeText = "• Degree certificate (Currently not attested)"; 
-                    openPointsStr = "Degree attestation: Confirming responsibility/coverage.\n"; 
-                }
-            }
-
-            let tableText = "Process Overview:\n" + activeCase.steps.map((s, i) => `Step ${i + 1}: ${s.label}`).join('\n');
-            
-            // Render trailing block safely
-            text = text.replace(/{{Employee First Name}}/g, state.employeeName.trim() || '[Candidate Name]')
-                       .replace(/{{Process Table}}/g, tableText)
-                       .replace(/{{Open Points \/ Notes}}/g, openPointsStr);
-
-            if (!degreeText) {
-                text = text.replace('{{Degree Info}}\n', '').replace('{{Degree Info}}', '');
-            } else {
-                text = text.replace(/{{Degree Info}}/g, degreeText);
-            }
-
-            // Populate Family Docs Section conditionally based on sidebar selection
-            let familyDocsStr = "";
-            if (state.status === 'family') {
-                familyDocsStr = "Required Documents (Family):\n• Spouse Passport & Visa Copy\n• NOC Letter (Signed)\n• Attested Marriage Certificate\n• Attested Kid birth certificate (if under 12 years)\n";
-            }
-            text = text.replace(/{{Family Docs Section}}/g, familyDocsStr);
-
-            return text;
-        }
-
-        async function copyToClipboard() {
-            const text = getProcessedEmail();
-            let success = false;
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(text);
-                    success = true;
-                } else {
-                    throw new Error('Clipboard restricted');
-                }
-            } catch (err) {
-                const el = document.createElement('textarea'); 
-                el.value = text;
-                el.style.position = 'fixed'; el.style.opacity = '0';
-                document.body.appendChild(el); el.select(); 
-                success = document.execCommand('copy'); 
-                document.body.removeChild(el);
-            }
-
-            const toast = document.getElementById('toast'); 
-            const toastText = document.getElementById('toast-text');
-            const toastIcon = document.getElementById('toast-icon');
-
-            if (success) {
-                toastText.innerText = "Email copied to clipboard";
-                toastIcon.className = "w-4 h-4 text-emerald-400";
-                toastIcon.setAttribute("data-lucide", "check");
-            } else {
-                toastText.innerText = "Copy failed. Please manually highlight and copy.";
-                toastIcon.className = "w-4 h-4 text-red-400";
-                toastIcon.setAttribute("data-lucide", "x-circle");
-            }
-            
-            lucide.createIcons();
-            toast.classList.remove('hidden'); 
-            setTimeout(() => toast.classList.add('hidden'), 3500);
-        }
-
-        // --- STREAMING_CHUNK:Assembling print layout... ---
-        function printSummary() {
-            const activeCase = getActiveCase(); 
-            const config = state.region === 'UAE' ? UAE_CONFIG : KSA_CONFIG;
-            const printWindow = window.open('', '_blank');
-            
-            if (!printWindow) {
-                // POPUP BLOCKED: Use clean UI toast instead of ugly alerts
-                const toast = document.getElementById('toast');
-                const toastText = document.getElementById('toast-text');
-                const toastIcon = document.getElementById('toast-icon');
-                
-                toastText.innerText = "Pop-up blocked! Please allow pop-ups to print.";
-                toastIcon.className = "w-4 h-4 text-amber-400";
-                toastIcon.setAttribute("data-lucide", "alert-triangle");
-                
-                lucide.createIcons();
-                toast.classList.remove('hidden');
-                setTimeout(() => toast.classList.add('hidden'), 4000);
-                return;
-            }
-
-            const logoSvg = `<svg viewBox="0 0 100 100" style="width:60px; height:60px;" fill="none"><path d="M20 30L50 15L80 30V70L50 85L20 70V30Z" stroke="${config.accentColor}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 15V85" stroke="${config.accentColor}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/><path d="M35 45H50V65" stroke="${config.accentColor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="3" fill="${config.accentColor}"/></svg>`;
-            
-            const processHtml = activeCase.steps.map((s, i) => `
-                <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; page-break-inside: avoid;">
-                    <div style="display: flex; align-items: center; margin-bottom: 12px;">
-                        <span style="background: ${config.accentColor}; color: #fff; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-right: 12px;">${i + 1}</span>
-                        <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">${escapeHTML(s.label)}</h4>
-                    </div>
-                    <div style="margin-left: 36px;">
-                        ${s.actions.map(a => `<div style="font-size: 13px; color: #475569; margin-bottom: 4px; font-weight: 500;">• ${escapeHTML(a)}</div>`).join('')}
-                    </div>
-                </div>
-            `).join('');
-
-            const html = `<html><head><title>Full Relocation Roadmap</title>
-                <style>
-                    body { font-family: 'Inter', sans-serif; padding: 40px; color: #1e293b; line-height: 1.5; }
-                    h1 { margin: 0; font-size: 26px; font-weight: 900; color: #0f172a; text-transform: uppercase; }
-                    h3 { font-size: 16px; font-weight: 800; margin-top: 30px; text-transform: uppercase; border-left: 4px solid ${config.accentColor}; padding-left: 10px; }
-                </style>
-                </head>
-                <body><div style="display:flex;align-items:center;border-bottom:4px solid ${config.accentColor};padding-bottom:20px;margin-bottom:30px;">${logoSvg}<div style="margin-left:20px;"><h1>${config.headerTitle} Roadmap</h1><p style="margin:4px 0 0 0; color:#64748b;">Prepared for: <strong>${escapeHTML(state.employeeName.trim()) || 'Candidate'}</strong> | ${new Date().toLocaleDateString()}</p></div></div>
-                <h3>Process Timeline</h3>${processHtml}
-                <div style="background:#f8fafc;padding:25px;border-radius:16px;margin-top:40px;border:1px solid #e2e8f0;"><h3>Records Checklist</h3>${activeCase.documents.map(d => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e2e8f0;"><span>${escapeHTML(d.label)}</span><div style="width:20px;height:20px;border:2px solid #cbd5e1;border-radius:4px;"></div></div>`).join('')}</div>
-                <p style="margin-top:40px;font-size:10px;color:#94a3b8;text-align:center;">Relocation Hub by Bassel Dayoub • Planning aid only: confirm each step with the official authority • ${APP_VERSION}</p>
-                <script>
-                    window.onload = function() {
-                        window.print();
-                        window.onafterprint = function() {
-                            window.close();
-                        };
-                        // Fallback print close safety timer
-                        setTimeout(function() {
-                            window.close();
-                        }, 5000);
-                    };
-                <\/script></body></html>`;
-            
-            printWindow.document.write(html);
-            printWindow.document.close();
-        }
-
-        // --- Document Event Listeners ---
-        document.addEventListener('click', function(event) {
-            const dropdown = document.getElementById('nationality-dropdown');
-            const display = document.getElementById('nationality-display');
-            if (state.isDropdownOpen && dropdown && display && !dropdown.contains(event.target) && !display.contains(event.target)) {
-                state.isDropdownOpen = false;
-                render();
-            }
-        });
-
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape' && state.isDropdownOpen) {
-                state.isDropdownOpen = false;
-                render();
-            }
-        });
-
-        // --- Initialization ---
-        window.onload = () => { 
-            loadState();
-            renderNationalityList(); 
-            render(); 
-        };
-    </script>
 </body>
 </html>

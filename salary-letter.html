@@ -3,614 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Salary Increase Letter Generator – Bassel Dayoub</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --green: #1a9e72;
-    --green-light: #e3f5ed;
-    --green-border: #b8e5d0;
-    --green-dark: #0d6b50;
-    --text-primary: #111;
-    --text-secondary: #555;
-    --text-muted: #999;
-    --border: #e5e5e0;
-    --bg: #ffffff;
-    --bg-secondary: #f7f7f5;
-    --radius: 12px;
-  }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg-secondary);
-    color: var(--text-primary);
-    min-height: 100vh;
-    padding: 2rem 1.5rem 4rem;
-  }
-
-  .container { max-width: 100%; margin: 0 auto; }
-
-  .page-header {
-    background: var(--bg);
-    border-radius: 16px;
-    padding: 1.8rem 2rem;
-    margin-bottom: 1.5rem;
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  .header-left h1 {
-    font-family: 'DM Serif Display', serif;
-    font-size: 26px;
-    font-weight: 400;
-    color: var(--text-primary);
-    margin-bottom: 4px;
-  }
-
-  .header-left p { font-size: 13.5px; color: var(--text-secondary); font-weight: 300; }
-
-  .page-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--green-dark);
-    background: var(--green-light);
-    border: 1px solid var(--green-border);
-    padding: 5px 12px;
-    border-radius: 20px;
-    white-space: nowrap;
-  }
-
-  .page-tag::before {
-    content: '';
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    flex-shrink: 0;
-  }
-
-  .main-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    align-items: start;
-  }
-
-  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
-
-  .form-panel {
-    background: var(--bg);
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    overflow: hidden;
-  }
-
-  .panel-header {
-    padding: 1.1rem 1.5rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-secondary);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .panel-header .icon { font-size: 16px; }
-  .panel-header h2 { font-size: 13px; font-weight: 500; color: var(--text-primary); }
-
-  .form-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.1rem; }
-
-  .field { display: flex; flex-direction: column; gap: 5px; }
-
-  label { font-size: 12px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.03em; }
-
-  input, select, textarea {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13.5px;
-    font-weight: 300;
-    color: var(--text-primary);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 9px 12px;
-    outline: none;
-    transition: border-color 0.15s;
-    width: 100%;
-  }
-
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(26,158,114,0.08);
-  }
-
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-  .currency-wrap { position: relative; }
-  .currency-wrap input { padding-left: 46px; }
-  .currency-symbol {
-    position: absolute; left: 12px; top: 50%;
-    transform: translateY(-50%);
-    font-size: 13px; color: var(--text-muted); font-weight: 400;
-    pointer-events: none;
-  }
-
-  .optional-tag { font-size: 10px; color: var(--text-muted); font-weight: 300; margin-left: 4px; }
-
-  .format-toggle {
-    display: flex;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 3px;
-    gap: 3px;
-  }
-
-  .toggle-btn {
-    flex: 1;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 12.5px;
-    font-weight: 400;
-    padding: 7px 12px;
-    border-radius: 6px;
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: all 0.15s;
-    text-align: center;
-  }
-
-  .toggle-btn.active {
-    background: var(--bg);
-    color: var(--text-primary);
-    font-weight: 500;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-  }
-
-  .generate-btn {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    background: var(--green);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 11px 20px;
-    cursor: pointer;
-    width: 100%;
-    transition: background 0.15s;
-    margin-top: 0.4rem;
-  }
-
-  .generate-btn:hover { background: var(--green-dark); }
-  .generate-btn:active { transform: scale(0.99); }
-
-  .output-panel {
-    background: var(--bg);
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    overflow: hidden;
-    position: sticky;
-    top: 1.5rem;
-  }
-
-  .output-header {
-    padding: 1.1rem 1.5rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-secondary);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .output-header-left { display: flex; align-items: center; gap: 8px; }
-  .output-header-left .icon { font-size: 16px; }
-  .output-header-left h2 { font-size: 13px; font-weight: 500; color: var(--text-primary); }
-
-  .format-indicator {
-    font-size: 11px;
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-weight: 500;
-    background: var(--green-light);
-    color: var(--green-dark);
-    border: 1px solid var(--green-border);
-  }
-
-  .output-body { padding: 1.5rem; min-height: 420px; }
-
-  .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 360px;
-    gap: 10px;
-    text-align: center;
-  }
-
-  .empty-icon { font-size: 32px; opacity: 0.3; }
-  .empty-text { font-size: 13px; color: var(--text-muted); font-weight: 300; line-height: 1.6; }
-
-  .letter-output { display: none; flex-direction: column; gap: 0; }
-  .letter-output.visible { display: flex; }
-
-  .letter-content {
-    font-size: 13.5px;
-    line-height: 1.85;
-    color: var(--text-primary);
-    font-weight: 300;
-    white-space: pre-wrap;
-    background: #fefefe;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.5rem 1.8rem;
-    margin-bottom: 1rem;
-  }
-
-  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
-
-  .action-btn {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 12.5px;
-    font-weight: 400;
-    padding: 8px 16px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: all 0.15s;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .action-btn:hover { background: var(--bg-secondary); border-color: #ccc; color: var(--text-primary); }
-  .action-btn.copied { background: var(--green-light); border-color: var(--green-border); color: var(--green-dark); }
-
-  .tool-footer { margin-top: 1.5rem; text-align: center; font-size: 11.5px; color: var(--text-muted); font-weight: 300; }
-</style>
+<title>Salary Increase Letter Generator – Free HR Tool by Bassel Dayoub</title>
+<meta name="description" content="Salary Increase Letter Generator: free HR tool by Bassel Dayoub. Formal letter or email for raises and promotions in seconds, with automatic % calculation. Annual or monthly pay, CAD by default.">
+<meta property="og:title" content="Salary Increase Letter Generator – Free HR Tool by Bassel Dayoub">
+<meta property="og:description" content="Salary Increase Letter Generator: free HR tool by Bassel Dayoub. Formal letter or email for raises and promotions in seconds, with automatic % calculation. Annual or monthly pay, CAD by default.">
+<meta property="og:image" content="https://basseldayoub.github.io/assets/avatar.jpg">
+<meta property="og:url" content="https://basseldayoub.github.io/salary-letter.html">
+<link rel="canonical" href="https://basseldayoub.github.io/salary-letter.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
 
-<div class="container">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">Bassel Dayoub</a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="index.html#tools" class="active">Tools</a>
+        <a href="about.html">About &amp; Resume</a>
+        <a class="nav-cta" href="mailto:bassel.dayoub.ca@gmail.com">Contact</a>
+    </nav>
+  </div>
+</header>
 
-  <div class="page-header">
-    <div class="header-left">
+<main>
+  <div class="wrap">
+
+    <section class="prose">
+      <span class="tag">Free HR tool · Compensation</span>
       <h1>Salary Increase Letter Generator</h1>
-      <p>Fill in the details — get a professional letter or email in seconds.</p>
-    </div>
-    <span class="page-tag">Free HR Tool</span>
-  </div>
+      <p class="lead" style="margin-top:1rem">Generate a professional salary increase letter or email in seconds. Enter the details once and the tool writes the letter, calculates the percentage increase, and adds title or equity changes when needed.</p>
+      <p style="margin-top:0.8rem"><strong>Who it's for:</strong> HR teams and managers communicating mid-year, year-end, promotion, market, or merit increases.</p>
+    </section>
 
-  <div class="main-grid">
+    <section>
+      <p class="section-label">How to use it</p>
+      <ol class="steps">
+        <li><strong>Enter the employee details</strong>Name, current and new title, reason for the increase, and currency.</li>
+        <li><strong>Add salary figures</strong>Current and new salary, effective date, and any new shares or equity.</li>
+        <li><strong>Generate and send</strong>Choose formal letter or email, then copy or print the result.</li>
+      </ol>
+    </section>
 
-    <div class="form-panel">
-      <div class="panel-header">
-        <span class="icon">✏️</span>
-        <h2>Employee details</h2>
+    <section class="tool-wide">
+      <div class="tool-bar">
+        <p class="section-label" style="margin:0">Try it</p>
+        <a class="btn" href="tools/salary-letter.html" target="_blank" rel="noopener">Open full screen ↗</a>
       </div>
-      <div class="form-body">
+      <iframe class="tool-frame" data-fit="content" src="tools/salary-letter.html" title="Salary Increase Letter Generator"></iframe>
+    </section>
 
-        <div class="field-row">
-          <div class="field">
-            <label>Employee full name</label>
-            <input type="text" id="empName" placeholder="e.g. Bassel Dayoub">
-          </div>
-          <div class="field">
-            <label>Current title</label>
-            <input type="text" id="currentTitle" placeholder="e.g. HR Manager">
-          </div>
-        </div>
-
-        <div class="field">
-          <label>New title <span class="optional-tag">(optional — leave blank if unchanged)</span></label>
-          <input type="text" id="newTitle" placeholder="e.g. Senior HR Manager">
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label>Reason for increase</label>
-            <select id="reason">
-              <option value="">Select reason</option>
-              <option value="mid-year">Mid-year performance review</option>
-              <option value="end-year">End of year performance review</option>
-              <option value="promotion">Promotion</option>
-              <option value="market">Market adjustment</option>
-              <option value="merit">Merit-based increase</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Currency</label>
-            <select id="currencySelect" onchange="updateCurrencySymbols()">
-              <option value="CAD">CAD - Canadian Dollar</option>
-              <option value="AED">AED - UAE Dirham</option>
-              <option value="USD">USD - US Dollar</option>
-              <option value="EUR">EUR - Euro</option>
-              <option value="GBP">GBP - British Pound</option>
-              <option value="SAR">SAR - Saudi Riyal</option>
-              <option value="INR">INR - Indian Rupee</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Pay period</label>
-          <div class="format-toggle">
-            <button class="toggle-btn active" id="btnAnnual" type="button" onclick="setPeriod('annual')">Annual salary</button>
-            <button class="toggle-btn" id="btnMonthly" type="button" onclick="setPeriod('monthly')">Monthly salary</button>
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label>Current salary</label>
-            <div class="currency-wrap">
-              <span class="currency-symbol" id="symCurr">CAD</span>
-              <input type="number" id="currentSalary" placeholder="72000">
-            </div>
-          </div>
-          <div class="field">
-            <label>New salary</label>
-            <div class="currency-wrap">
-              <span class="currency-symbol" id="symNew">CAD</span>
-              <input type="number" id="newSalary" placeholder="78000">
-            </div>
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label>Effective date</label>
-            <input type="date" id="effectiveDate">
-          </div>
-          <div class="field">
-            <label>New shares / equity <span class="optional-tag">(optional)</span></label>
-            <input type="text" id="newShares" placeholder="e.g. 500 RSUs">
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label>Manager / signatory name</label>
-            <input type="text" id="managerName" placeholder="e.g. Bassel Dayoub">
-          </div>
-          <div class="field">
-            <label>Manager title</label>
-            <input type="text" id="managerTitle" placeholder="e.g. VP of People">
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Output format</label>
-          <div class="format-toggle">
-            <button class="toggle-btn active" id="btnLetter" onclick="setFormat('letter')">📄 Formal Letter</button>
-            <button class="toggle-btn" id="btnEmail" onclick="setFormat('email')">✉️ Email</button>
-          </div>
-        </div>
-
-        <button class="generate-btn" onclick="generateLetter()">Generate ↗</button>
-
+    <section>
+      <div class="card">
+        <p class="section-label">At a glance</p>
+        <ul class="plain-list">
+          <li>Reasons covered<span class="sub">Mid-year review, year-end review, promotion, market adjustment, merit</span></li>
+          <li>Currencies &amp; pay period<span class="sub">CAD, USD, EUR, GBP, AED, SAR, INR · annual or monthly salary</span></li>
+          <li>Output<span class="sub">Formal letter or ready-to-send email, with % increase calculated automatically</span></li>
+        </ul>
       </div>
-    </div>
+    </section>
 
-    <div class="output-panel">
-      <div class="output-header">
-        <div class="output-header-left">
-          <span class="icon">📋</span>
-          <h2>Your letter</h2>
-        </div>
-        <span class="format-indicator" id="formatIndicator">Formal Letter</span>
+    <section>
+      <div class="cta-row">
+        <a class="btn" href="index.html#tools">← All tools</a>
+        <a class="btn primary" href="mailto:bassel.dayoub.ca@gmail.com">Questions? Email me</a>
       </div>
-      <div class="output-body">
-
-        <div class="empty-state" id="emptyState">
-          <div class="empty-icon">📝</div>
-          <div class="empty-text">Fill in the employee details<br>and click Generate to create your letter.</div>
-        </div>
-
-        <div class="letter-output" id="letterOutput">
-          <div class="letter-content" id="letterContent"></div>
-          <div class="action-row">
-            <button class="action-btn" id="copyBtn" onclick="copyLetter()">📋 Copy to clipboard</button>
-            <button class="action-btn" onclick="printLetter()">🖨️ Print</button>
-            <button class="action-btn" onclick="resetForm()">↺ Reset</button>
-          </div>
-        </div>
-
-      </div>
-    </div>
+    </section>
 
   </div>
+</main>
 
-  <div class="tool-footer">
-    Built by Bassel Dayoub · Free to use · Always review the letter before sending
+<footer class="site-footer" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Let's talk</h2>
+      <p>Open to HR Generalist, People Operations, and HRBP roles in Montréal and across Canada.</p>
+      <p class="copyright">© <span id="year">2026</span> Bassel Dayoub · Montréal / Laval, Québec</p>
+    </div>
+    <div class="footer-links">
+      <a href="mailto:bassel.dayoub.ca@gmail.com">bassel.dayoub.ca@gmail.com</a>
+      <a href="https://www.linkedin.com/in/bassel-dayoub" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="assets/Bassel_Dayoub_Resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a>
+    </div>
   </div>
+</footer>
 
-</div>
-
-<script>
-  let currentFormat = 'letter';
-  let currentPeriod = 'annual';
-  const MONTHLY_BY_DEFAULT = ['AED', 'SAR'];
-
-  function setPeriod(period) {
-    currentPeriod = period;
-    document.getElementById('btnAnnual').classList.toggle('active', period === 'annual');
-    document.getElementById('btnMonthly').classList.toggle('active', period === 'monthly');
-    document.getElementById('currentSalary').placeholder = period === 'annual' ? '72000' : '15000';
-    document.getElementById('newSalary').placeholder = period === 'annual' ? '78000' : '17000';
-  }
-
-  // Inside the portfolio page the page itself shows the title, so the tool hides its own header.
-  if (window.self !== window.top) {
-    document.addEventListener('DOMContentLoaded', function () {
-      var h = document.querySelector('.page-header');
-      if (h) h.style.display = 'none';
-      document.body.style.paddingTop = '1.5rem';
-    });
-  }
-
-  function setFormat(format) {
-    currentFormat = format;
-    document.getElementById('btnLetter').classList.toggle('active', format === 'letter');
-    document.getElementById('btnEmail').classList.toggle('active', format === 'email');
-    document.getElementById('formatIndicator').textContent = format === 'letter' ? 'Formal Letter' : 'Email';
-  }
-
-  function formatDate(dateStr) {
-    if (!dateStr) return '[Effective Date]';
-    const d = new Date(dateStr + 'T00:00:00');
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
-  function updateCurrencySymbols() {
-    const c = document.getElementById('currencySelect').value;
-    document.getElementById('symCurr').textContent = c;
-    document.getElementById('symNew').textContent = c;
-    setPeriod(MONTHLY_BY_DEFAULT.includes(c) ? 'monthly' : 'annual');
-  }
-
-  function formatSalary(val) {
-    if (!val) return '[Salary]';
-    const c = document.getElementById('currencySelect').value;
-    return c + ' ' + parseFloat(val).toLocaleString('en-US', { minimumFractionDigits: 0 });
-  }
-
-  function calcIncrease(curr, nw) {
-    if (!curr || !nw) return null;
-    const pct = (((parseFloat(nw) - parseFloat(curr)) / parseFloat(curr)) * 100).toFixed(1);
-    return pct;
-  }
-
-  function reasonText(reason) {
-    const map = {
-      'mid-year': 'your mid-year performance review',
-      'end-year': 'your end of year performance review',
-      'promotion': 'your recent promotion',
-      'market': 'a market adjustment review',
-      'merit': 'your merit and contributions to the organisation'
-    };
-    return map[reason] || 'your performance and contributions';
-  }
-
-  function generateLetter() {
-    const name      = document.getElementById('empName').value.trim() || '[Employee Name]';
-    const currTitle = document.getElementById('currentTitle').value.trim() || '[Current Title]';
-    const newTitle  = document.getElementById('newTitle').value.trim();
-    const reason    = document.getElementById('reason').value;
-    const currSal   = document.getElementById('currentSalary').value;
-    const newSal    = document.getElementById('newSalary').value;
-    const effDate   = document.getElementById('effectiveDate').value;
-    const shares    = document.getElementById('newShares').value.trim();
-    const mgrName   = document.getElementById('managerName').value.trim() || '[Manager Name]';
-    const mgrTitle  = document.getElementById('managerTitle').value.trim() || '[Title]';
-
-    const pct = calcIncrease(currSal, newSal);
-    const pctText = pct ? ` — a ${pct}% increase` : '';
-    const titleChange = newTitle ? `\n\nAlongside this salary adjustment, we are pleased to confirm your new title as ${newTitle}, effective the same date.` : '';
-    const sharesLine = shares ? `\n\nIn addition to your revised salary, you will receive ${shares} as part of this compensation update.` : '';
-    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-
-    let output = '';
-
-    if (currentFormat === 'letter') {
-      output =
-`${today}
-
-Dear ${name},
-
-Subject: Salary Increase — Effective ${formatDate(effDate)}
-
-We are pleased to inform you that, following ${reasonText(reason)}, we have decided to revise your compensation package.
-
-Effective ${formatDate(effDate)}, your ${currentPeriod} salary will be updated from ${formatSalary(currSal)} to ${formatSalary(newSal)}${pctText}.${titleChange}${sharesLine}
-
-This decision reflects our recognition of your continued dedication, performance, and the value you bring to the organisation. We look forward to your continued contributions and growth within the team.
-
-Please do not hesitate to reach out if you have any questions regarding this update.
-
-Warm regards,
-
-${mgrName}
-${mgrTitle}`;
-
-    } else {
-      output =
-`Subject: Your Salary Update — Effective ${formatDate(effDate)}
-
-Dear ${name},
-
-I'm pleased to share that following ${reasonText(reason)}, your salary will be updated effective ${formatDate(effDate)}.
-
-Your revised ${currentPeriod} salary will be ${formatSalary(newSal)}${pctText}.${titleChange}${sharesLine}
-
-This reflects our appreciation for your contributions and the impact you continue to make. If you have any questions, feel free to reach out directly.
-
-Best regards,
-
-${mgrName}
-${mgrTitle}`;
-    }
-
-    document.getElementById('emptyState').style.display = 'none';
-    document.getElementById('letterOutput').classList.add('visible');
-    document.getElementById('letterContent').textContent = output;
-    document.getElementById('copyBtn').textContent = '📋 Copy to clipboard';
-    document.getElementById('copyBtn').classList.remove('copied');
-  }
-
-  function copyLetter() {
-    const text = document.getElementById('letterContent').textContent;
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      document.execCommand('copy');
-      const btn = document.getElementById('copyBtn');
-      btn.textContent = '✓ Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = '📋 Copy to clipboard';
-        btn.classList.remove('copied');
-      }, 2000);
-    } catch (err) {
-      console.error('Failed to copy', err);
-    } finally {
-      document.body.removeChild(textarea);
-    }
-  }
-
-  function printLetter() {
-    const content = document.getElementById('letterContent').textContent;
-    const w = window.open('', '_blank');
-    w.document.write('<html><head><title>Salary Increase Letter</title><style>body{font-family:sans-serif;padding:3rem;font-size:14px;line-height:1.85;color:#111;max-width:680px;margin:0 auto;white-space:pre-wrap;}</style></head><body>' + content.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</body></html>');
-    w.document.close();
-    w.print();
-  }
-
-  function resetForm() {
-    document.querySelectorAll('input').forEach(el => el.value = '');
-    document.getElementById('reason').value = '';
-    document.getElementById('currencySelect').selectedIndex = 0;
-    updateCurrencySymbols();
-    setFormat('letter');
-    document.getElementById('emptyState').style.display = 'flex';
-    document.getElementById('letterOutput').classList.remove('visible');
-  }
-</script>
 </body>
 </html>
