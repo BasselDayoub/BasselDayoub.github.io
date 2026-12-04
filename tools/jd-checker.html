@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Posting Compliance Checker – Bassel Dayoub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newsroom graphics desk auditing job ads: clear, factual, verdict first.
+   IDEA: an editor's proof sheet: the posting on the left, red-pen findings on the right.
+   PICTURE: the working checker itself, with a large compliance score ring.
+   COLOUR and TYPE: pale pink ground, ink, teal for pass, claret for risk; Libre Franklin 800 + 400.
+   LAYOUT: country switch and mode tabs on top, two-column workbench, stacks under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff8f5,#271e1a);--ink:light-dark(#1a1817,#f3ebe7);--mute:light-dark(#5e5450,#b9aca6);--line:light-dark(#efc9bf,#4a3a33);--teal:light-dark(#0d7680,#4fc1c9);--claret:light-dark(#990f3d,#ff7aa2);--amber:light-dark(#9a5b00,#f2b55a);--field:light-dark(#ffffff,#1f1815)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;padding:8px 16px;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,select,textarea{background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.small{font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>:root{color-scheme:light}</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4.4vw,46px)}
+.top p{margin:6px 0 0;max-width:60ch;color:var(--mute)}
+.juris{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:96px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.juris .f{width:200px}
+.tabs{display:flex;gap:4px;margin-top:22px;border-bottom:2px solid var(--ink);overflow-x:auto}
+.tabs a{flex:none;padding:10px 16px;text-decoration:none;color:var(--mute);font-weight:600;border-radius:8px 8px 0 0}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Job posting compliance checker</h1>
+      <p>Check a job description against Canada or UAE hiring law, or write one that meets it and your company standard.</p>
+    </div>
+    <div class="juris">
+      <div><label>Country</label>
+        <div class="seg" role="group" aria-label="Country">
+          <button id="c-CA" aria-pressed="true">Canada</button><button id="c-UAE" aria-pressed="false">UAE</button>
+        </div></div>
+      <div class="f"><label for="region" id="regionLbl">Province</label><select id="region"></select></div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Modes">
+    <a href="#check" data-v="check">1. Check a JD</a>
+    <a href="#write" data-v="write">2. Write a JD</a>
+    <a href="#standard" data-v="standard">Company standard</a>
+    <a href="#rules" data-v="rules">Rules library</a>
+  </nav>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.bench{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.ctxrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+#jd{min-height:420px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.sheet{background:var(--panel);border-radius:14px;padding:clamp(16px,2.4vw,28px)}
+.verdict{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:420px){.verdict{grid-template-columns:minmax(0,1fr)}}
+.ring{width:150px;height:150px;position:relative}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:40px;line-height:1}
+.ring .n small{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-top:4px}
+.risk{display:inline-block;font-weight:800;padding:4px 10px;border-radius:6px;color:#fff;font-size:14px}
+.counts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px}
+.counts b{font-size:20px}
+.grp{margin-top:22px}
+.grp h3{font-size:17px;margin-bottom:8px;display:flex;gap:8px;align-items:baseline}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.item .t{font-weight:600}
+.sev{font-size:12px;font-weight:800;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.sev.critical{background:var(--claret);color:var(--panel)}
+.sev.high{border:1.5px solid var(--claret);color:var(--claret)}
+.sev.medium{border:1.5px solid var(--amber);color:var(--amber)}
+.sev.low,.sev.info{border:1.5px solid var(--mute);color:var(--mute)}
+.item .fx{margin:4px 0 0;font-size:15px}
+.item .bs{font-size:13px;color:var(--mute);margin-top:3px}
+mark.q{background:light-dark(#ffd0d9,#5a1d2d);color:inherit;padding:0 3px;border-radius:3px;font-size:14px}
+.pass .t::before{content:"✓ ";color:var(--teal)}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.ai{margin-top:22px;border-top:2px solid var(--ink);padding-top:16px}
+.ai[hidden]{display:none}
+.out{white-space:pre-wrap;font-size:15px;background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:14px;max-height:520px;overflow:auto}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.status{font-size:14px;color:var(--mute);min-height:20px;margin-top:8px}
+</style>
+<main>
+<section class="view band" id="v-check"><div class="wrap bench">
+  <div>
+    <div class="ctxrow">
+      <div><label for="size">Employees in this jurisdiction</label><input id="size" type="number" min="1" value="120" inputmode="numeric"></div>
+      <div><label for="aiuse">AI used to screen applicants?</label><select id="aiuse"><option value="unsure">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+    </div>
+    <label for="jd">Paste the job description</label>
+    <textarea id="jd" spellcheck="true"></textarea>
+    <p class="small" id="sampleNote">Sample posting loaded so you can see how a check reads. Replace it with your own.</p>
+    <div class="acts">
+      <button class="pri" id="runCheck">Check compliance</button>
+      <button id="aiReview" hidden>Deep review with Claude</button>
+      <button id="aiFix" hidden>Rewrite to comply</button>
+      <button id="clearJd">Clear</button>
+    </div>
+  </div>
+  <div class="sheet" aria-live="polite">
+    <div class="verdict">
+      <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="arc" cx="75" cy="75" r="64" fill="none" stroke="var(--teal)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 402"/></svg>
+        <div class="n"><div><span id="pct">–</span><small>match</small></div></div></div>
+      <div>
+        <h2 id="vTitle" style="font-size:24px">Run a check</h2>
+        <div style="margin-top:8px"><span class="risk" id="risk" style="background:var(--mute)">No result yet</span></div>
+        <div class="counts" id="counts"></div>
+      </div>
+    </div>
+    <div id="findings"></div>
+    <div class="ai" id="aiBox" hidden><h3 style="font-size:18px">Claude's review</h3><div class="status" id="aiStatus"></div><div id="aiOut"></div>
+      <div class="acts" id="aiOutActs" hidden><button id="copyFix">Copy rewritten JD</button><button id="useFix">Load into checker</button></div></div>
+    <p class="note">Automated screening based on rules last reviewed December 2026. It flags risk; it is not legal advice. Have counsel review high-volume templates.</p>
+  </div>
+</div></section>
+
+<style>
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .w{grid-column:1/-1}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-weight:800;font-size:19px;margin-bottom:10px}
+.only-ca,.only-uae{display:none}
+body.ca .only-ca,body.uae .only-uae{display:block}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+.mini{display:flex;gap:10px;align-items:center;margin:14px 0 6px;flex-wrap:wrap}
+.mini .ring,.mini .ring svg{width:64px;height:64px}
+.mini .ring .n{font-size:18px}
+</style>
+<section class="view band" id="v-write"><div class="wrap bench">
+  <form id="wf" autocomplete="off">
+    <fieldset><legend>Role</legend><div class="form">
+      <div class="w"><label for="w_title">Job title</label><input id="w_title" value="Senior Data Analyst"></div>
+      <div><label for="w_dept">Team</label><input id="w_dept" value="Finance & Strategy"></div>
+      <div><label for="w_loc">Work location</label><input id="w_loc" value="Toronto, ON"></div>
+      <div><label for="w_model">Work model</label><select id="w_model"><option>On-site</option><option selected>Hybrid</option><option>Remote</option></select></div>
+      <div><label for="w_type">Employment type</label><select id="w_type"><option selected>Full-time, permanent</option><option>Part-time, permanent</option><option>Fixed-term contract</option><option>Temporary</option><option>Internship</option></select></div>
+      <div class="w"><label for="w_sum">Role summary</label><textarea id="w_sum" rows="3">You will turn financial and operational data into clear insight that guides how we plan, price and invest.</textarea></div>
+    </div></fieldset>
+    <fieldset><legend>Pay</legend><div class="form">
+      <div><label for="w_min">Minimum</label><input id="w_min" type="number" value="92000" inputmode="decimal"></div>
+      <div><label for="w_max">Maximum</label><input id="w_max" type="number" value="118000" inputmode="decimal"></div>
+      <div><label for="w_per">Per</label><select id="w_per"><option value="year">year</option><option value="month">month</option><option value="hour">hour</option></select></div>
+      <div><label>Currency</label><input id="w_cur" disabled></div>
+    </div></fieldset>
+    <fieldset><legend>Content</legend><div class="form">
+      <div class="w"><label for="w_resp">Responsibilities, one per line</label><textarea id="w_resp" rows="5">Build and maintain dashboards for monthly business reviews
+Model revenue and cost scenarios with the FP&A team
+Explain findings to non-technical leaders in writing and in person
+Improve data quality with the engineering team</textarea></div>
+      <div class="w"><label for="w_req">Requirements, one per line</label><textarea id="w_req" rows="5">4+ years of experience in data or financial analysis
+Strong SQL and one of Python or R
+Experience with a BI tool such as Power BI or Tableau
+Clear written communication</textarea></div>
+      <div class="w"><label for="w_nice">Nice to have, one per line</label><textarea id="w_nice" rows="2">Experience in retail or consumer finance</textarea></div>
+      <div class="w"><label for="w_ben">Role-specific benefits (company benefits come from your standard)</label><textarea id="w_ben" rows="2">Annual bonus target of 10%</textarea></div>
+    </div></fieldset>
+    <fieldset><legend>Legal disclosures</legend><div class="form">
+      <div><label for="w_vac">Vacancy status</label><select id="w_vac"><option value="existing">Existing vacancy</option><option value="future">Future need / talent pool</option></select></div>
+      <div><label for="w_ai">AI in screening</label><select id="w_ai"><option value="no">We don't use AI to screen</option><option value="yes">We use AI to screen or assess</option></select></div>
+      <div class="w"><label for="w_aihow">If yes, how AI is used</label><input id="w_aihow" value="rank applications against the listed requirements; a recruiter reviews every application"></div>
+      <div class="w only-ca"><label for="w_lang">Language required other than English or French (Quebec: give the reason)</label><input id="w_lang" placeholder="e.g. English, because you will support clients in Ontario daily"></div>
+      <div class="w only-uae"><label class="chk"><input type="checkbox" id="w_emi"> This is an Emiratisation role (UAE nationals given priority)</label></div>
+    </div></fieldset>
+    <div class="acts"><button type="button" class="pri" id="gen">Generate JD</button><button type="button" id="aiPolish" hidden>Polish with Claude</button><button type="button" id="aiFr" hidden>French version (Quebec)</button></div>
+  </form>
+  <div class="sheet">
+    <h2 style="font-size:22px">Your compliant posting</h2>
+    <div class="mini"><div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="var(--line)" stroke-width="16"/><circle id="arc2" cx="75" cy="75" r="64" fill="none" stroke="var(--teal)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 402"/></svg><div class="n"><span id="pct2">–</span></div></div>
+      <div><b id="w_verdict">Fill in the form and generate</b><div class="small" id="w_issues"></div></div></div>
+    <div class="out" id="w_out" tabindex="0"></div>
+    <div class="status" id="w_status"></div>
+    <div class="acts"><button id="w_copy">Copy</button><button id="w_dl" hidden>Download .txt</button><button id="w_check">Open in checker</button></div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-standard"><div class="wrap" style="max-width:860px">
+  <h2 style="font-size:30px">Company standard</h2>
+  <p class="small">These blocks go into every JD you generate, in this order. Saved in this browser. The sample text below is a placeholder; replace it with your own.</p>
+  <div class="form" style="margin-top:16px">
+    <div><label for="s_name">Company name</label><input id="s_name"></div>
+    <div><label for="s_email">Apply via (link or email)</label><input id="s_email"></div>
+    <div class="w"><label for="s_about">About us</label><textarea id="s_about" rows="3"></textarea></div>
+    <div class="w"><label for="s_ben">Standard benefits, one per line</label><textarea id="s_ben" rows="4"></textarea></div>
+    <div class="w"><label for="s_eeo">Equal opportunity statement</label><textarea id="s_eeo" rows="3"></textarea></div>
+    <div class="w"><label for="s_acc">Accommodation statement</label><textarea id="s_acc" rows="3"></textarea></div>
+    <div class="w"><label for="s_tone">House tone for Claude rewrites</label><input id="s_tone"></div>
+  </div>
+  <div class="acts"><button class="pri" id="s_save">Save standard</button><button id="s_reset">Reset to sample</button><span class="status" id="s_status"></span></div>
+</div></section>
+
+<style>
+.rtable{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
+.rtable th{text-align:left;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px}
+.rtable td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+.src a{color:var(--teal)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="view band" id="v-rules"><div class="wrap">
+  <h2 style="font-size:30px" id="rulesTitle">Rules applied</h2>
+  <p class="small">What the checker tests for the selected country and region. Severity sets the weight in the match score: critical 10, high 6, medium 3, low 1.</p>
+  <table class="rtable stack"><thead><tr><th>Check</th><th>Severity</th><th>Applies to</th><th>Legal basis</th></tr></thead><tbody id="rbody"></tbody></table>
+  <h3 style="margin-top:28px;font-size:19px">Sources</h3>
+  <ul class="src small">
+    <li><a href="https://www.osler.com/en/insights/blogs/employment-and-labour-law-blog/reminder-for-ontario-employers-incoming-public-job-posting-requirements/">Osler: Ontario public job posting requirements (Jan 1, 2026)</a></li>
+    <li><a href="https://employmenthero.com/en-ca/blog/pay-transparency-laws/">Employment Hero: pay transparency by province (Oct 2026)</a></li>
+    <li><a href="https://www2.gov.bc.ca/gov/content/governments/about-the-bc-government/gender-equity/wage-or-salary-information-on-job-postings">Government of BC: wage information on job postings</a></li>
+    <li><a href="https://www.princeedwardisland.ca/en/information/workforce-and-advanced-learning/pay-transparency">Government of PEI: pay transparency</a></li>
+    <li><a href="https://educaloi.qc.ca/en/capsules/language-used-in-the-workplace-in-quebec/">Éducaloi: language in the Quebec workplace</a></li>
+    <li><a href="https://uaelegislation.gov.ae/en/legislations/1541/download">UAE Federal Decree-Law 33 of 2021 (Labour Relations)</a></li>
+    <li><a href="https://u.ae/en/information-and-services/justice-safety-and-the-law/anti-discrimination-laws-and-policies">UAE Government portal: anti-discrimination laws</a></li>
+    <li><a href="https://www.thenationalnews.com/uae/government/2022/12/18/emiratisation-deadline-authorities-warn-against-false-job-adverts-and-illegal-salary-cuts">The National: Ministerial Resolution 663 of 2022 on Emiratisation adverts</a></li>
+  </ul>
+</div></section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const REGIONS={CA:[['ON','Ontario'],['BC','British Columbia'],['QC','Quebec'],['PEI','Prince Edward Island'],['NB','New Brunswick'],['NS','Nova Scotia'],['NL','Newfoundland and Labrador'],['AB','Alberta'],['OTHER','Other province / territory']],
+UAE:[['MAIN','Mainland (MOHRE)'],['DIFC','DIFC free zone'],['ADGM','ADGM free zone'],['FZ','Other free zone']]};
+const W={critical:10,high:6,medium:3,low:1,info:0};
+let S={country:'CA',region:'ON'};
+
+/* ---------- pay parsing ---------- */
+function parsePay(t){
+  const re=/(?:(?:C?\$|CAD|AED|USD)\s?)(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(k\b)?|(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(k\b|K\b)|(\d{1,3}(?:,\d{3})+)\s?(?:CAD|AED|dirhams?)/gi;
+  const vals=[];let m;
+  while((m=re.exec(t))){const raw=m[1]||m[3]||m[5];let v=parseFloat(raw.replace(/,/g,''));if(m[2]||m[4])v*=1000;if(v>0)vals.push(v)}
+  if(!vals.length)return null;
+  const hourly=/per hour|an hour|hourly|\/\s?h(ou)?r\b/i.test(t),monthly=/per month|a month|monthly|\/\s?mo(nth)?\b/i.test(t);
+  let a=vals.slice(0,2).map(v=>hourly&&v<500?v*2080:monthly&&v<100000?v*12:v);
+  return{min:Math.min(...a),max:Math.max(...a),n:vals.length};
+}
+const isFrench=t=>(t.toLowerCase().match(/\b(le|la|les|des|et|vous|nous|poste|avec|pour|une|du|est|dans|sur)\b/g)||[]).length>25;
+
+/* ---------- rules ---------- */
+const rx=(...a)=>a;
+const P=(re,t)=>{const out=[];const g=new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g');let m;while((m=g.exec(t))&&out.length<4){out.push(m[0].trim());if(m[0]==='')g.lastIndex++}return out};
+const ON=c=>c.country==='CA'&&c.region==='ON';
+const ONbig=c=>ON(c)&&c.size>=25;
+const payOver200=(t)=>{const p=parsePay(t);return p&&p.max>200000};
+const FREEZ=c=>c.country==='UAE'&&(c.region==='DIFC'||c.region==='ADGM');
+
+const RULES=[
+/* Discrimination: both countries */
+{id:'gender',kind:'prohibit',title:'No gender preference or gendered job titles',sev:c=>'critical',where:'Canada, UAE',
+ re:[/\b(male|female|men|women|ladies|gentlemen)\s+(only|candidates?|applicants?|preferred|staff|required)\b/i,/\b(only|preferably)\s+(male|female|men|women|ladies)\b/i],
+ fix:'Remove gender preferences. Describe the work, not who should do it.',basis:c=>c.country==='CA'?'Human rights codes (sex, gender identity) in every province':'Labour Law Art. 4 (sex); Decree-Law 34/2023 on combating discrimination'},
+{id:'gtitle',kind:'prohibit',title:'Gender-neutral job titles',sev:()=>'medium',where:'Canada, UAE',
+ re:[/\b(salesman|salesmen|waitress|chairman|foreman|cameraman|handyman|stewardess|hostess|repairman|deliveryman)\b/i],
+ fix:'Use neutral titles: salesperson, server, chair, supervisor, camera operator.',basis:()=>'Indirect sex discrimination risk; complaint trigger'},
+{id:'age',kind:'prohibit',title:'No age limits or age-coded wording',sev:c=>c.country==='CA'||FREEZ(c)?'critical':'high',where:'Canada, UAE',
+ re:[/\b(age|aged)\s*(between|limit|range|:|-|from)?\s*\d{2}\b/i,/\b\d{2}\s*(?:-|–|to)\s*\d{2}\s*(?:years old|yrs old|years of age)\b/i,/\b(under|below|not older than|maximum age of|max age)\s+\d{2}\b(?!\s*\+?\s*(years|yrs)?\s*(of\s*)?(experience|exp))/i,/\byoung (and )?(dynamic|energetic|professional|team|candidate)s?\b/i,/\bdigital native\b/i,/\brecent graduates? only\b/i],
+ fix:'Remove ages. State the experience or skill needed instead (e.g. "3+ years in…").',basis:c=>c.country==='CA'?'Human rights codes (age)':FREEZ(c)?'DIFC Employment Law / ADGM Employment Regulations (age is a protected ground)':'Not an express Art. 4 ground onshore, but MOHRE and job platforms treat age limits as discriminatory; frequent complaint trigger'},
+{id:'nat',kind:'prohibit',title:'No nationality, ethnicity or "native speaker" requirements',sev:()=>'critical',where:'Canada, UAE',
+ re:[/\bnative (english|arabic|french) speakers?\b/i,/\b(indian|filipino|filipina|pakistani|british|american|european|western|arab|egyptian|lebanese|syrian|jordanian|nepali|nepalese|sri lankan|bangladeshi|african|asian|chinese|russian|south african|uk|us)\s+(nationals?|only|preferred|candidates?|applicants?|passport holders?|citizens? only)\b/i,/\b(western|european|uk|us)[- ](educated|passport)\b/i,/\bnationality\s*:\s*\w+/i,/\b(white|fair)[- ](skin|complexion)/i],
+ fix:'Ask for the language level the job needs ("fluent professional English"), not nationality or native status.',basis:c=>c.country==='CA'?'Human rights codes (race, place of origin, ethnic origin, citizenship)':'Labour Law Art. 4 (race, colour, national origin); Decree-Law 34/2023'},
+{id:'rel',kind:'prohibit',title:'No religion or marital/family status criteria',sev:()=>'critical',where:'Canada, UAE',
+ re:[/\b(muslim|christian|hindu|jewish|sikh|non[- ]muslim)s?\s+(only|preferred|candidates?|applicants?)\b/i,/\breligion\s*:/i,/\b(single|married|unmarried)\s+(only|preferred|candidates?|applicants?|status)\b/i,/\bmarital status\b/i,/\bno (children|kids|dependants|dependents)\b/i,/\bnot pregnant\b/i],
+ fix:'Remove religion, marital, family and pregnancy criteria entirely.',basis:c=>c.country==='CA'?'Human rights codes (creed, marital/family status, sex incl. pregnancy)':'Labour Law Art. 4 (religion); DIFC/ADGM also protect marital status and pregnancy'},
+{id:'photo',kind:'prohibit',title:'No photo or appearance requirements',sev:c=>c.country==='CA'?'high':'medium',where:'Canada, UAE',
+ re:[/\b(attach|send|include|submit|with)\s+(a\s+)?(recent\s+)?(passport[- ]size\s+)?(photo|photograph|picture)s?\b/i,/\b(good[- ]looking|attractive|presentable appearance|pleasant appearance|slim|minimum height)\b/i,/\bheight\s*:\s*\d/i],
+ fix:'Drop photo requests and looks-based wording. If a dress code applies, state it after hire.',basis:c=>c.country==='CA'?'Human rights codes: photos reveal race, sex, age, disability':'Photos invite Art. 4 discrimination claims; widely flagged by job boards'},
+{id:'disab',kind:'prohibit',title:'Health and fitness wording tied to real duties',sev:()=>'medium',where:'Canada, UAE',
+ re:[/\bable[- ]bodied\b/i,/\bno (medical conditions?|disabilit(y|ies))\b/i,/\b(perfect|excellent) health\b/i,/\bmust be (physically )?fit\b/i],
+ fix:'Name the physical task instead (e.g. "lift up to 20 kg with or without accommodation").',basis:c=>c.country==='CA'?'Human rights codes (disability); duty to accommodate':'Labour Law Art. 4 (disability); Federal Law 29/2006 on people of determination'},
+/* Canada */
+{id:'canexp',kind:'prohibit',title:'No "Canadian experience" requirement',sev:c=>ONbig(c)?'critical':'high',where:'Canada (banned in Ontario for 25+ employees)',ap:c=>c.country==='CA',
+ re:[/\bcanadian (work |market |business )?experience\b/i,/\bexperience (working )?in canada\b/i,/\blocal (work )?experience\b/i],
+ fix:'Replace with the skill you need, e.g. "experience with Canadian GAAP" if it truly matters.',basis:c=>ONbig(c)?'Ontario ESA Part III.1 (in force Jan 1, 2026); Ontario Human Rights Code':'Human rights risk (place of origin); Ontario Human Rights Commission policy'},
+{id:'cit',kind:'prohibit',title:'Work-eligibility wording, not citizenship',sev:()=>'high',where:'Canada',ap:c=>c.country==='CA',
+ re:[/\bcanadian citizens? only\b/i,/\bmust be a canadian citizen\b/i,/\bcitizenship (is )?required\b/i],
+ fix:'Say "legally entitled to work in Canada" unless a security clearance truly requires citizenship.',basis:()=>'Human rights codes (citizenship / place of origin)'},
+{id:'pii',kind:'prohibit',title:'No date of birth or SIN on the application',sev:()=>'high',where:'Canada',ap:c=>c.country==='CA',
+ re:[/\bdate of birth\b/i,/\bD\.?O\.?B\.?\b/,/\bsocial insurance number\b/i,/\bSIN\b/],
+ fix:'Collect SIN and date of birth only after an offer.',basis:()=>'Human rights codes (age); privacy law'},
+{id:'payhist',kind:'prohibit',title:'No salary history questions',sev:c=>['BC','PEI','NB','NS'].includes(c.region)?'critical':'medium',where:'BC, PEI, NB, NS (banned); elsewhere best practice',ap:c=>c.country==='CA',
+ re:[/\b(salary|pay|wage|compensation) history\b/i,/\bcurrent (salary|ctc|compensation|package)\b/i,/\b(last drawn|previous|present) salary\b/i],
+ fix:'Ask for salary expectations instead, or nothing.',basis:c=>['BC','PEI','NB','NS'].includes(c.region)?'Pay history ban (BC Pay Transparency Act; PEI and NB employment standards; NS Labour Standards Code s.57A)':'Best practice; banned in four provinces'},
+{id:'pay',kind:'require',title:'Pay or pay range stated',where:'ON (25+), BC, PEI, NB required',ap:c=>c.country==='CA'&&!(ON(c)&&c.size<25),
+ sev:c=>['ON','BC','PEI','NB'].includes(c.region)?'critical':'low',
+ test:(t,c)=>ON(c)&&payOver200(t)?null:!!parsePay(t),
+ fix:'Add the expected pay or a range, e.g. "$92,000 – $118,000 per year".',basis:c=>({ON:'Ontario ESA Part III.1 (Jan 1, 2026)',BC:'BC Pay Transparency Act (Nov 1, 2023)',PEI:'PEI Employment Standards (since June 2022)',NB:'NB Employment Standards (June 12, 2026)'}[c.region]||'Not yet required here; Newfoundland law passed but not in force. Best practice')},
+{id:'range',kind:'require',title:'Pay range no wider than $50,000',sev:()=>'critical',where:'Ontario, 25+ employees, pay up to $200k',ap:c=>ONbig(c),
+ test:t=>{const p=parsePay(t);if(!p||p.n<2||p.max>200000)return null;return p.max-p.min<=50000},
+ fix:'Narrow the range to $50,000 or less.',basis:()=>'O. Reg. under Ontario ESA Part III.1'},
+{id:'ai',kind:'require',title:'AI use in screening disclosed',sev:c=>c.ai==='no'?'low':'critical',where:'Ontario, 25+ employees',ap:c=>ONbig(c),
+ test:t=>/artificial intelligence|\bAI\b[^.]{0,80}(screen|assess|select|review|rank|evaluat)|(do not|don't|does not)\s+use\s+(AI|artificial)/i.test(t),
+ fix:'Add a statement: "We use artificial intelligence to … " or "We do not use AI to screen, assess or select applicants."',basis:()=>'Ontario ESA Part III.1 (required where AI is used; a statement either way removes doubt)'},
+{id:'vac',kind:'require',title:'States whether it is an existing vacancy',sev:()=>'critical',where:'Ontario, 25+ employees',ap:c=>ONbig(c),
+ test:t=>/existing (vacancy|position|role|opening)|current(ly)? (vacant|open)|not (for )?an existing vacancy|future (opportunit|need|opening|vacanc)|talent (pool|pipeline)|(this|the) (role|position|posting) is (for )?an? (existing|open|new)/i.test(t),
+ fix:'Add: "This posting is for an existing vacancy." (or that it is for a future need).',basis:()=>'Ontario ESA Part III.1'},
+{id:'resp45',kind:'require',title:'Commits to tell interviewees the outcome within 45 days',sev:()=>'low',where:'Ontario, 25+ employees',ap:c=>ONbig(c),
+ test:t=>/45 days/i.test(t),
+ fix:'Optional line: "We will let everyone we interview know the outcome within 45 days." The 45-day duty applies whether or not you write it.',basis:()=>'Ontario ESA Part III.1 (duty to respond to interviewed applicants)'},
+{id:'acc',kind:'require',title:'Accommodation is available on request',sev:c=>ON(c)?'high':'medium',where:'Ontario required (AODA); elsewhere best practice',ap:c=>c.country==='CA',
+ test:t=>/accommodat|adaptation|mesures d'adaptation/i.test(t),
+ fix:'Add: "Accommodation is available on request at any stage of the hiring process."',basis:c=>ON(c)?'AODA Integrated Accessibility Standards, recruitment notice':'Human rights duty to accommodate; best practice'},
+{id:'fr',kind:'require',title:'French version published at the same time',sev:()=>'critical',where:'Quebec',ap:c=>c.country==='CA'&&c.region==='QC',
+ test:t=>isFrench(t),
+ fix:'Publish a French version simultaneously, through the same channels. Use "French version" in Write mode.',basis:()=>'Charter of the French Language (Bill 96)'},
+{id:'langjust',kind:'require',title:'Reason given for any non-French language requirement',sev:()=>'high',where:'Quebec',ap:c=>c.country==='CA'&&c.region==='QC',
+ test:t=>{const req=/\b(english|anglais|bilingual|bilingue|mandarin|spanish|arabic)\b[^.\n]{0,50}\b(required|mandatory|must|essential|fluen|exig|obligatoire)|\b(bilingual|bilingue)\b/i.test(t);if(!req)return null;return/(because|since|as (the|this) role|due to|in order to|parce que|puisque|en raison|car le poste)/i.test(t)},
+ fix:'State why the language is needed, e.g. "English is required because you will serve clients outside Quebec daily."',basis:()=>'Charter of the French Language ss. 46, 46.1'},
+/* UAE */
+{id:'fees',kind:'prohibit',neg:true,title:'No recruitment or visa fees charged to candidates',sev:()=>'critical',where:'UAE',ap:c=>c.country==='UAE',
+ re:[/\b(candidate|applicant|employee|worker)s?\s+(will|must|shall|to)?\s*(pay|bear|cover)\b[^.\n]{0,40}(fee|cost|visa)/i,/\bvisa (cost|fee|expense)s?\s+(borne|paid|covered|deducted)\s+by\s+(the\s+)?(candidate|applicant|employee)/i,/\b(recruitment|registration|processing|placement) fees?\b/i],
+ fix:'Remove any fee. State "We do not charge candidates any recruitment fees."',basis:()=>'Federal Decree-Law 33/2021: recruitment and employment costs are the employer\'s; MOHRE recruitment rules'},
+{id:'gov',kind:'prohibit',title:'No mention of government support or Nafis benefits without MOHRE approval',sev:()=>'high',where:'UAE',ap:c=>c.country==='UAE',
+ re:[/\bnafis (salary|support|allowance|top[- ]?up|benefit)/i,/\bgovernment (support|subsid|incentive|benefit|top[- ]?up)/i,/\bsalary support\b/i],
+ fix:'Remove the reference, or get MOHRE prior approval before publishing.',basis:()=>'Ministerial Resolution 663 of 2022'},
+{id:'unskilled',kind:'prohibit',title:'Emiratisation ads must be for skilled, real roles',sev:()=>'high',where:'UAE',ap:c=>c.country==='UAE'&&c.emi,
+ re:[/\b(no (experience|qualification)s? (needed|required)|unskilled|labou?rer|cleaner|helper)\b/i],
+ fix:'Emiratisation roles must be genuine skilled positions.',basis:()=>'Ministerial Resolution 663 of 2022'},
+{id:'uaesal',kind:'require',title:'Salary or salary range stated',sev:()=>'low',where:'UAE (best practice; offer must match)',ap:c=>c.country==='UAE',
+ test:t=>!!parsePay(t)||/salary|compensation|package/i.test(t)&&/AED|dirham/i.test(t),
+ fix:'Add the monthly salary range in AED. The offer letter and MOHRE contract must match what you advertise.',basis:()=>'Best practice; Labour Law requires offer and contract to match'},
+{id:'nofee',kind:'require',title:'Says no fees are charged to candidates',sev:()=>'low',where:'UAE',ap:c=>c.country==='UAE',
+ test:t=>/(do not|don't|never|no)\s+(charge|ask)[^.\n]{0,90}fee|free of charge|no (recruitment )?fees?/i.test(t),
+ fix:'Add: "We do not charge candidates any recruitment fees." Protects against fraud complaints.',basis:()=>'Best practice; supports the employer-pays rule'},
+/* Shared quality */
+{id:'eeo',kind:'require',title:'Equal opportunity statement',sev:c=>c.country==='UAE'?'medium':'medium',where:'Canada, UAE (best practice)',
+ test:t=>/equal (employment )?opportunit|diversity|inclusive|inclusion|without regard to|all qualified|we welcome applications|égalité|discrimination/i.test(t),
+ fix:'Add your equal opportunity statement.',basis:c=>c.country==='CA'?'Human rights compliance evidence; federal Employment Equity Act for federally regulated employers':'Labour Law Art. 4 compliance evidence'},
+{id:'duties',kind:'require',title:'Duties described',sev:()=>'low',where:'All',test:t=>/responsibilit|duties|what you('|’)?ll do|what you will do|key tasks|your role|tâches|responsabilit/i.test(t),fix:'Add a responsibilities section.',basis:()=>'Accurate advertising; job-relatedness of criteria'},
+{id:'reqs',kind:'require',title:'Job-related requirements listed',sev:()=>'low',where:'All',test:t=>/requirement|qualification|what you('|’)?ll bring|what you bring|skills|experience|exigences|compétences/i.test(t),fix:'List the skills and experience the job needs.',basis:()=>'Bona fide occupational requirements must be tied to the job'},
+{id:'loc',kind:'require',title:'Work location and arrangement',sev:()=>'low',where:'All',test:t=>/location|remote|hybrid|on[- ]site|in[- ]office|lieu|télétravail|toronto|vancouver|montr[eé]al|calgary|ottawa|dubai|abu dhabi|sharjah/i.test(t),fix:'State the location and on-site, hybrid or remote.',basis:()=>'Determines which jurisdiction\'s rules apply'},
+{id:'etype',kind:'require',title:'Employment type',sev:()=>'low',where:'All',test:t=>/full[- ]time|part[- ]time|contract|permanent|temporary|fixed[- ]term|internship|temps plein|temps partiel/i.test(t),fix:'Say full-time, part-time, permanent or fixed-term.',basis:()=>'Accurate advertising'}
+];
+
+function applies(r,c){return !r.ap||r.ap(c)}
+function evaluate(t,c){
+  const res=[];
+  for(const r of RULES){
+    if(!applies(r,c))continue;
+    const sev=r.sev(c);let ok,hits=[];
+    if(r.kind==='prohibit'){const tt=r.neg?t.split(/(?<=[.!?\n])/).filter(x=>!/\b(do not|don't|never|no|not|free of)\b/i.test(x)).join(' '):t;for(const re of r.re)hits.push(...P(re,tt));hits=[...new Set(hits)].slice(0,4);ok=hits.length===0}
+    else{ok=r.test(t,c);if(ok===null)continue}
+    res.push({r,sev,ok,hits});
+  }
+  let tot=0,got=0;for(const x of res){tot+=W[x.sev];if(x.ok)got+=W[x.sev]}
+  const pct=tot?Math.round(got/tot*100):0;
+  const fails=res.filter(x=>!x.ok);
+  const crit=fails.filter(x=>x.sev==='critical').length,high=fails.filter(x=>x.sev==='high').length,med=fails.filter(x=>x.sev==='medium').length;
+  const risk=crit?['High risk','var(--claret)']:high?['Elevated risk','var(--claret)']:med?['Moderate risk','var(--amber)']:['Low risk','var(--teal)'];
+  return{res,pct,fails,crit,high,med,risk};
+}
+function ctx(){return{country:S.country,region:S.region,size:+$('size').value||0,ai:$('aiuse').value,emi:$('w_emi').checked}}
+function setRing(arc,pctEl,pct){const L=402;arc.setAttribute('stroke-dasharray',`${L*pct/100} ${L}`);arc.setAttribute('stroke',pct>=85?'var(--teal)':pct>=60?'var(--amber)':'var(--claret)');pctEl.textContent=pct+'%'}
+
+function renderCheck(){
+  const t=$('jd').value.trim();
+  if(!t){$('findings').innerHTML='<p class="small" style="margin-top:20px">Paste a job description and press Check.</p>';return}
+  const e=evaluate(t,ctx());
+  setRing($('arc'),$('pct'),e.pct);
+  const rg=REGIONS[S.country].find(x=>x[0]===S.region)[1];
+  $('vTitle').textContent=e.fails.length?`${e.fails.length} issue${e.fails.length>1?'s':''} to fix for ${rg}`:`Ready to post in ${rg}`;
+  $('risk').textContent=e.risk[0];$('risk').style.background=e.risk[1];
+  $('counts').innerHTML=`<span><b>${e.crit}</b> critical</span><span><b>${e.high}</b> high</span><span><b>${e.med}</b> medium</span><span><b>${e.res.length-e.fails.length}</b> passed</span>`;
+  const order=['critical','high','medium','low'];
+  const viol=e.fails.filter(x=>x.r.kind==='prohibit').sort((a,b)=>order.indexOf(a.sev)-order.indexOf(b.sev));
+  const miss=e.fails.filter(x=>x.r.kind==='require').sort((a,b)=>order.indexOf(a.sev)-order.indexOf(b.sev));
+  const pass=e.res.filter(x=>x.ok);
+  const item=x=>`<div class="item"><div class="h"><span class="sev ${x.sev}">${x.sev}</span><span class="t">${esc(x.r.title)}</span></div>${x.hits.length?`<div style="margin-top:6px">Found: ${x.hits.map(h=>`<mark class="q">${esc(h)}</mark>`).join(' ')}</div>`:''}<p class="fx">${esc(x.r.fix)}</p><div class="bs">${esc(x.r.basis(ctx()))}</div></div>`;
+  $('findings').innerHTML=
+   (viol.length?`<div class="grp"><h3>Risk points: wording to remove <span class="small">${viol.length}</span></h3>${viol.map(item).join('')}</div>`:'')+
+   (miss.length?`<div class="grp"><h3>Missing <span class="small">${miss.length}</span></h3>${miss.map(item).join('')}</div>`:'')+
+   `<div class="grp"><details><summary>Passed checks (${pass.length})</summary>${pass.map(x=>`<div class="item pass"><div class="h"><span class="t">${esc(x.r.title)}</span><span class="sev ${x.sev}">${x.sev}</span></div></div>`).join('')}</details></div>`;
+  store.set('jd',$('jd').value);
+  return e;
+}
+
+/* ---------- company standard ---------- */
+const STD0={name:'Northwind Analytics',email:'careers.northwind.example/apply',about:'Northwind Analytics helps mid-sized retailers plan with confidence. We are a team of 400 across Toronto, Vancouver and Dubai.',
+ ben:'Health, dental and vision coverage from day one\nRetirement savings matching\n4 weeks paid vacation\nAnnual learning budget',
+ eeo:'We are an equal opportunity employer. We welcome applications from all qualified people and make hiring decisions on skills, experience and fit for the role, without regard to race, colour, religion, sex, age, national origin, disability or any other protected characteristic.',
+ acc:'Accommodation is available on request at any stage of the hiring process. Tell us what you need and we will work with you.',tone:'Warm, direct, plain language. Short sentences. "You" and "we".'};
+const SF=['name','email','about','ben','eeo','acc','tone'];
+let STD=store.get('std',STD0);
+function loadStd(){SF.forEach(k=>$('s_'+k).value=STD[k]||'')}
+$('s_save').onclick=()=>{SF.forEach(k=>STD[k]=$('s_'+k).value);store.set('std',STD);$('s_status').textContent='Saved. New JDs will use it.';generate()};
+$('s_reset').onclick=()=>{STD={...STD0};loadStd();store.set('std',STD);$('s_status').textContent='Sample restored.'};
+
+/* ---------- generator ---------- */
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+const money=(v,cur)=>cur==='CAD'?'$'+Number(v).toLocaleString('en-CA'):'AED '+Number(v).toLocaleString('en-US');
+function generate(){
+  const c=ctx(),v=id=>$(id).value.trim(),cur=S.country==='CA'?'CAD':'AED';
+  const o=[];
+  o.push(v('w_title'));
+  o.push([STD.name,v('w_loc'),v('w_model'),v('w_type')].filter(Boolean).join(' · '));o.push('');
+  if(STD.about){o.push('About us',STD.about,'')}
+  o.push('About the role',v('w_sum'),'');
+  const r=lines($('w_resp').value),q=lines($('w_req').value),n=lines($('w_nice').value);
+  if(r.length){o.push("What you'll do",...r.map(x=>'• '+x),'')}
+  if(q.length){o.push("What you'll bring",...q.map(x=>'• '+x),'')}
+  if(n.length){o.push('Nice to have',...n.map(x=>'• '+x),'')}
+  if(c.country==='CA'&&v('w_lang'))o.push('Language: '+v('w_lang'),'');
+  o.push('Pay and benefits');
+  const mn=+$('w_min').value,mx=+$('w_max').value,per=$('w_per').value;
+  if(mn||mx)o.push(`Salary: ${mn&&mx&&mn!==mx?money(mn,cur)+' – '+money(mx,cur):money(mx||mn,cur)} ${cur==='CAD'?'':''}per ${per}`);
+  o.push(...lines($('w_ben').value).map(x=>'• '+x),...lines(STD.ben).map(x=>'• '+x),'');
+  if(c.country==='CA'&&c.region==='ON'){
+    o.push('Hiring process');
+    o.push($('w_vac').value==='existing'?'This posting is for an existing vacancy.':'This posting is not for an existing vacancy. We are hiring for a future need and will contact applicants when a position opens.');
+    o.push($('w_ai').value==='yes'?`We use artificial intelligence to ${v('w_aihow')||'help screen applications'}.`:'We do not use artificial intelligence to screen, assess or select applicants.');
+    o.push('We will let everyone we interview know the outcome within 45 days of their last interview.','');
+  }else if($('w_ai').value==='yes'){o.push('Hiring process',`We use artificial intelligence to ${v('w_aihow')||'help screen applications'}.`,'')}
+  if(c.country==='UAE'){
+    if(c.emi)o.push('This role is part of our Emiratisation programme. Priority will be given to qualified UAE nationals.','');
+    o.push('We do not charge candidates any recruitment, visa or processing fees.','');
+  }
+  if(STD.acc&&c.country==='CA')o.push(STD.acc,'');
+  if(STD.eeo)o.push(STD.eeo,'');
+  if(STD.email)o.push('How to apply','Apply at '+STD.email+'. Please send your CV; a cover letter is optional.');
+  const txt=o.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  showDraft(txt);return txt;
+}
+function showDraft(txt){
+  $('w_out').textContent=txt;store.set('draft',txt);
+  const e=evaluate(txt,{...ctx(),ai:$('w_ai').value});
+  setRing($('arc2'),$('pct2'),e.pct);
+  $('w_verdict').textContent=e.fails.length?`${e.pct}% match – ${e.fails.length} item${e.fails.length>1?'s':''} to fix`:`${e.pct}% match – ready to post`;
+  $('w_issues').textContent=e.fails.map(x=>x.r.title+(x.hits.length?` ("${x.hits[0]}")`:'')).join(' · ');
+}
+$('gen').onclick=generate;
+['w_title','w_loc','w_model','w_type','w_sum','w_min','w_max','w_per','w_resp','w_req','w_nice','w_ben','w_vac','w_ai','w_aihow','w_lang','w_emi'].forEach(id=>$(id).addEventListener('change',generate));
+async function copy(text,el){try{await navigator.clipboard.writeText(text);el.textContent='Copied'}catch(e){el.textContent='Select the text and copy'}setTimeout(()=>el.textContent=el.dataset.l,1600)}
+$('w_copy').dataset.l='Copy';$('w_copy').onclick=e=>copy($('w_out').textContent,e.target);
+$('w_check').onclick=()=>{$('jd').value=$('w_out').textContent;$('sampleNote').hidden=true;location.hash='check';renderCheck()};
+
+/* ---------- jurisdiction ---------- */
+function setCountry(cn,keepRegion){
+  S.country=cn;$('c-CA').setAttribute('aria-pressed',cn==='CA');$('c-UAE').setAttribute('aria-pressed',cn==='UAE');
+  document.body.classList.toggle('ca',cn==='CA');document.body.classList.toggle('uae',cn==='UAE');
+  $('regionLbl').textContent=cn==='CA'?'Province':'Jurisdiction';
+  $('region').innerHTML=REGIONS[cn].map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+  if(!keepRegion)S.region=REGIONS[cn][0][0];$('region').value=S.region;
+  $('w_cur').value=cn==='CA'?'CAD':'AED';
+  $('aiFr').hidden=!(SAMPLE&&cn==='CA'&&S.region==='QC');
+  store.set('juris',S);refresh();
+}
+function refresh(){renderCheck();generate();renderRules()}
+$('c-CA').onclick=()=>{setCountry('CA');if($('w_loc').value.match(/dubai|abu dhabi/i))$('w_loc').value='Toronto, ON'};
+$('c-UAE').onclick=()=>{setCountry('UAE');if(!$('w_loc').value.match(/dubai|abu dhabi|sharjah/i))$('w_loc').value='Dubai, UAE';if(+$('w_max').value>60000){$('w_min').value=28000;$('w_max').value=36000;$('w_per').value='month'}};
+$('region').onchange=e=>{S.region=e.target.value;$('aiFr').hidden=!(SAMPLE&&S.country==='CA'&&S.region==='QC');store.set('juris',S);refresh()};
+['size','aiuse'].forEach(id=>$(id).addEventListener('change',renderCheck));
+$('runCheck').onclick=renderCheck;
+$('clearJd').onclick=()=>{$('jd').value='';$('sampleNote').hidden=true;renderCheck();$('jd').focus()};
+$('jd').addEventListener('input',()=>{$('sampleNote').hidden=true});
+
+function renderRules(){
+  const c=ctx();const rg=REGIONS[S.country].find(x=>x[0]===S.region)[1];
+  $('rulesTitle').textContent=`Rules applied: ${S.country==='CA'?'Canada':'UAE'}, ${rg}`;
+  $('rbody').innerHTML=RULES.filter(r=>applies(r,c)).map(r=>{const s=r.sev(c);return`<tr><td><b>${esc(r.title)}</b><div class="small">${esc(r.fix)}</div></td><td><span class="sev ${s}">${s}</span></td><td>${esc(r.where)}</td><td>${esc(r.basis(c))}</td></tr>`}).join('');
+}
+
+/* ---------- routing ---------- */
+function route(){const v=(location.hash||'#check').slice(1);const ok=['check','write','standard','rules'].includes(v)?v:'check';
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+
+/* ---------- Claude (optional) ---------- */
+let SAMPLE=null,DL=null,lastFix='';
+function rulesBrief(c){return RULES.filter(r=>applies(r,c)).map(r=>`- [${r.sev(c)}] ${r.title}. Basis: ${r.basis(c)}`).join('\n')}
+function juris(){return`${S.country==='CA'?'Canada':'United Arab Emirates'} – ${REGIONS[S.country].find(x=>x[0]===S.region)[1]}`}
+async function ask(prompt,statusEl,onText){
+  statusEl.textContent='Asking Claude…';
+  try{const r=await SAMPLE(prompt,{modelTier:'default',onText:onText?({text})=>onText(text):undefined});statusEl.textContent='';return r.text}
+  catch(e){statusEl.textContent=e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':e&&e.code==='not_granted'?'Claude access was not granted for this page.':'Claude could not answer. The rule-based check above still applies.';return null}
+}
+$('aiReview').onclick=async()=>{
+  const t=$('jd').value.trim();if(!t)return;$('aiBox').hidden=false;$('aiOutActs').hidden=true;$('aiOut').innerHTML='';
+  const c=ctx();const p=`You are an employment-law compliance reviewer for job postings in ${juris()}. Employer size: ${c.size} employees. AI used in screening: ${c.ai}.
+Rules this jurisdiction applies:
+${rulesBrief(c)}
+Review the job description below for anything a rule engine would miss: indirect discrimination, requirements not tied to the job, misleading claims, missing mandatory disclosures, wording likely to draw a complaint. Do not repeat trivial points.
+Reply with JSON only: {"summary":"one sentence verdict","issues":[{"severity":"critical|high|medium|low","quote":"exact short phrase from the JD or empty","problem":"what is wrong and why, citing the law","fix":"replacement wording"}]}
+JOB DESCRIPTION:
+"""${t}"""`;
+  const txt=await ask(p,$('aiStatus'));if(!txt)return;
+  let j;try{j=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1))}catch(e){$('aiOut').textContent=txt;return}
+  $('aiOut').innerHTML=`<p><b>${esc(j.summary||'')}</b></p>`+(j.issues||[]).map(i=>`<div class="item"><div class="h"><span class="sev ${esc(['critical','high','medium','low'].includes(i.severity)?i.severity:'low')}">${esc(i.severity)}</span><span class="t">${esc(i.problem)}</span></div>${i.quote?`<div style="margin-top:6px"><mark class="q">${esc(i.quote)}</mark></div>`:''}<p class="fx">${esc(i.fix)}</p></div>`).join('');
+};
+function rewritePrompt(t,extra){const c=ctx();return`Rewrite this job description so it complies with job-posting law in ${juris()} (employer size ${c.size}). Rules:
+${rulesBrief(c)}
+${extra||''}
+Company standard to keep: company "${STD.name}"; tone: ${STD.tone}. Equal opportunity statement to include verbatim: "${STD.eeo}"${S.country==='CA'?` Accommodation statement verbatim: "${STD.acc}"`:''}
+Keep every real fact (title, pay, duties, location). Remove discriminatory or non-job-related criteria; never invent pay figures – if pay is missing write "[ADD PAY RANGE]". Add any missing mandatory statement${ONbig(c)?' (existing vacancy statement; AI-use statement – if unknown write "[CONFIRM: We do / do not use AI to screen applicants]"; 45-day outcome line)':''}${S.country==='UAE'?' (no-fees line)':''}.
+Return only the finished job description as plain text with short headings and • bullets.
+JOB DESCRIPTION:
+"""${t}"""`}
+$('aiFix').onclick=async()=>{
+  const t=$('jd').value.trim();if(!t)return;$('aiBox').hidden=false;$('aiOutActs').hidden=true;
+  const out=document.createElement('div');out.className='out';$('aiOut').replaceChildren(out);
+  const txt=await ask(rewritePrompt(t),$('aiStatus'),s=>out.textContent=s);if(!txt)return;
+  out.textContent=txt;lastFix=txt;$('aiOutActs').hidden=false;
+  const e=evaluate(txt,ctx());$('aiStatus').textContent=`Rewritten version scores ${e.pct}% on the rule check.`;
+};
+$('copyFix').dataset.l='Copy rewritten JD';$('copyFix').onclick=e=>copy(lastFix,e.target);
+$('useFix').onclick=()=>{$('jd').value=lastFix;renderCheck();window.scrollTo({top:0,behavior:'smooth'})};
+$('aiPolish').onclick=async()=>{
+  const t=$('w_out').textContent;if(!t)return;
+  const txt=await ask(rewritePrompt(t,'This draft already contains the mandatory statements: keep each of them word for word. Improve clarity, flow and inclusive language only.'),$('w_status'),s=>$('w_out').textContent=s);
+  if(txt)showDraft(txt.trim());
+};
+$('aiFr').onclick=async()=>{
+  const t=$('w_out').textContent;if(!t)return;
+  const txt=await ask(`Translate this job posting into professional Quebec French for simultaneous publication under the Charter of the French Language. Keep pay, statements and structure. Use inclusive writing (e.g. "analyste", doublets where needed). Return only the French text.\n"""${t}"""`,$('w_status'),s=>$('w_out').textContent=s);
+  if(txt){const both=t+'\n\n———— VERSION FRANÇAISE ————\n\n'+txt.trim();$('w_out').textContent=both;store.set('draft',both)}
+};
+$('w_dl').onclick=async()=>{try{await DL.save({filename:($('w_title').value||'job-description').replace(/[^\w\- ]/g,'')+'.txt',data:$('w_out').textContent});$('w_status').textContent='Saved.'}catch(e){$('w_status').textContent='Download was not completed.'}};
+
+/* ---------- init ---------- */
+const SAMPLE_JD=`Sales Executive – Toronto
+
+We are looking for a young and dynamic salesman to join our growing team. Male candidates preferred.
+
+Responsibilities
+• Generate new leads and close deals with retail clients
+• Meet monthly sales targets
+
+Requirements
+• Age 25-35
+• Minimum 3 years Canadian experience in B2B sales
+• Native English speaker
+• Please include a recent photo and your current salary with your application
+
+Full-time, on-site in Toronto. Competitive salary and commission.`;
+const j=store.get('juris',null);if(j){S=j}
+loadStd();
+$('jd').value=store.get('jd',SAMPLE_JD);if($('jd').value!==SAMPLE_JD)$('sampleNote').hidden=true;
+setCountry(S.country,true);
+route();
+const d=store.get('draft',null);if(d)showDraft(d);
+
+(async()=>{
+  const sm=window.claude&&claude.use?await claude.use('sample'):null;
+  if(sm){SAMPLE=sm;['aiReview','aiFix','aiPolish'].forEach(id=>$(id).hidden=false);$('aiFr').hidden=!(S.country==='CA'&&S.region==='QC')}
+})();
+(async()=>{const dl=window.claude&&claude.use?await claude.use('downloads'):null;if(dl){DL=dl;$('w_dl').hidden=false}})();
+}
+</script>
+</body>
+</html>

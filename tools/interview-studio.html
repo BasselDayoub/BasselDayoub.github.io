@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Question Studio – Bassel Dayoub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, trustworthy — an HR desk tool used mid-interview.
+   IDEA: a printed interview scorecard on a clipboard, one per interviewer role.
+   PICTURE: the live kit/scorecard itself (or the practice card for candidates), top of the page.
+   COLOUR and TYPE: white paper, deep ink, one Canadian red accent; Overpass 800 + Overpass.
+   LAYOUT: role tabs, then bank | scorecard in two columns, compliance band below; stacks under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161b);--paper:light-dark(#f4f5f2,#182129);--ink:light-dark(#13242e,#e8edf0);--mute:light-dark(#5a6b75,#9fb0ba);--line:light-dark(#d9dedf,#2a3741);--red:light-dark(#c8102e,#ff5a6e);--redbg:light-dark(#fbe7ea,#3a1a20);--ok:light-dark(#1f6b4a,#6fd3a4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.muted{color:var(--mute)}.small{font-size:14px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>:root{color-scheme:light}</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:var(--bg);padding-bottom:0}
+.top h1{font-size:clamp(30px,4.4vw,46px)}
+.top p{max-width:68ch;margin:8px 0 18px;opacity:.85}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{color:var(--bg);text-decoration:none;padding:12px 16px;border-radius:8px 8px 0 0;font-weight:600;opacity:.8;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a:hover{opacity:1}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Interview Question Studio</h1>
+  <p>Pick who you are. Interviewers get a ready-made question kit with a scorecard; candidates get a practice room. 86 questions in the bank, with suggested kits for each role.</p>
+  <nav class="tabs" id="tabs" aria-label="Who is using this"></nav>
+</div></header>
+
+<style>
+.brief{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start;margin-bottom:22px}
+.brief h2{font-size:clamp(26px,3vw,34px)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.facts span{background:var(--paper);border-radius:99px;padding:4px 12px;font-size:14px}
+.tips{background:var(--paper);border-radius:12px;padding:14px 18px;font-size:15px}
+.tips ul{margin:6px 0 0;padding-left:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:900px){.brief,.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.ph{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ph h3{font-size:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px 0}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{display:flex;gap:8px;padding:12px 18px;flex-wrap:wrap;align-items:center}
+.search input{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:16px}
+.search label{font-size:14px;display:flex;gap:6px;align-items:center}
+.bank{max-height:640px;overflow:auto;padding:0 10px 12px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 8px;border-top:1px solid var(--line);align-items:start}
+.q p{margin:0}.tag{font-size:13px;color:var(--mute)}.tag b{color:var(--red);font-weight:600}
+.add{min-width:44px;padding:0;font-size:20px;font-weight:800}
+.add[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff;font-size:16px}
+.gh{font-size:13px;font-weight:800;color:var(--mute);padding:14px 8px 4px}
+</style>
+<style>
+.kit{list-style:none;margin:0;padding:0}
+.ki{padding:14px 18px;border-top:1px solid var(--line)}
+.ki:first-child{border-top:0}
+.kh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.num{font-weight:800;color:var(--red);font-size:18px;line-height:1.4}
+.ki p{margin:0;font-weight:600}
+.lf{font-size:14px;color:var(--mute);margin:4px 0 8px}
+.rate{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.rate button{min-width:44px;padding:0}
+.rate button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.ki textarea{width:100%;min-height:64px;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
+.mini{min-height:36px;font-size:14px;padding:0 10px}
+.score{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;padding:16px 18px;background:var(--paper);border-radius:0 0 14px 14px}
+.big{font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1;white-space:nowrap}
+.empty{padding:28px 18px;color:var(--mute)}
+.panelists{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panelists input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;width:150px}
+.toast{position:fixed;left:50%;bottom:auto;top:calc(var(--vis-top,0px) + var(--vis-h,100vh) - 64px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<main class="band"><div class="wrap">
+  <section class="brief" id="brief"></section>
+
+  <div id="interviewer" class="grid">
+    <section class="panel" aria-label="Question bank">
+      <div class="ph"><h3>Question bank</h3><span class="small muted" id="bankCount"></span></div>
+      <div class="chips" id="chips"></div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search questions, e.g. conflict, customer, risk" aria-label="Search questions">
+        <label><input type="checkbox" id="recOnly" checked> Recommended for this role</label>
+      </div>
+      <div class="bank" id="bank"></div>
+    </section>
+
+    <section class="panel" aria-label="Interview kit and scorecard">
+      <div class="ph"><h3 id="kitTitle">Your interview kit</h3>
+        <div class="row" style="margin:0">
+          <button class="mini" id="suggest">Reset to suggested</button>
+          <button class="mini" id="clear">Clear</button>
+          <button class="mini pri" id="copy">Copy scorecard</button>
+        </div>
+      </div>
+      <div class="panelists" id="panelists" hidden></div>
+      <div class="row small muted" style="padding:10px 18px 0;margin:0">
+        <label>Candidate <input id="cand" style="min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;width:180px"></label>
+        <label>Position <input id="pos" style="min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;width:180px"></label>
+      </div>
+      <ol class="kit" id="kit"></ol>
+      <div class="score" id="score"></div>
+    </section>
+  </div>
+
+<style>
+.prac{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.prac{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--ink);color:var(--bg);border-radius:16px;padding:clamp(20px,3vw,34px)}
+.card .cat{font-size:14px;opacity:.75}
+.card h3{font-size:clamp(24px,3vw,32px);margin:10px 0 14px;font-weight:800}
+.card .lf{color:inherit;opacity:.8}
+.card button{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.35)}
+:root[data-theme=dark] .card button{border-color:rgba(0,0,0,.35)}
+.card .pri{background:var(--red);border-color:var(--red);color:#fff}
+.timer{font-size:clamp(34px,5vw,48px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card select{min-height:44px;border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);border:0}
+.star{display:grid;gap:10px;margin-top:18px}
+.star label{font-weight:600;font-size:15px}
+.star textarea{width:100%;min-height:62px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px;resize:vertical;margin-top:4px}
+.side h3{font-size:20px;margin-bottom:8px}
+.side ol,.side ul{padding-left:20px;margin:0 0 20px}
+.side li{margin-bottom:6px}
+</style>
+  <div id="candidate" class="prac" hidden>
+    <section>
+      <div class="card" aria-live="polite">
+        <div class="row" style="margin:0;justify-content:space-between">
+          <span class="cat" id="pCat"></span><span class="cat" id="pPos"></span>
+        </div>
+        <h3 id="pQ"></h3>
+        <p class="lf" id="pLf"></p>
+        <div class="row" style="justify-content:space-between">
+          <div class="row" style="margin:0">
+            <button id="pPrev" aria-label="Previous question">← Prev</button>
+            <button id="pNext" class="pri">Next question →</button>
+            <button id="pRand">Shuffle</button>
+          </div>
+          <div class="row" style="margin:0"><span class="timer" id="pTime">2:00</span><button id="pTimer">Start 2-min timer</button></div>
+        </div>
+        <div class="row"><label class="small">Practise a topic&nbsp;<select id="pFilter"></select></label></div>
+      </div>
+      <div class="star">
+        <p class="muted small" style="margin:0">Draft your answer with STAR. Notes stay in this browser only.</p>
+        <label>Situation — where and when?<textarea data-k="s"></textarea></label>
+        <label>Task — what were you responsible for?<textarea data-k="t"></textarea></label>
+        <label>Action — what did <em>you</em> do, step by step?<textarea data-k="a"></textarea></label>
+        <label>Result — what changed, ideally with a number, and what you learned?<textarea data-k="r"></textarea></label>
+      </div>
+    </section>
+    <aside class="side">
+      <h3>Questions to ask them</h3>
+      <ol id="askList"></ol>
+      <h3>Your rights in a Canadian interview</h3>
+      <ul>
+        <li>You don't have to answer questions about age, marital or family status, religion, place of origin, disability, sexual orientation or similar protected grounds.</li>
+        <li>A polite redirect works: “I'm fully able to meet the schedule and duties of this role.”</li>
+        <li>In Ontario, if your interview came from a public posting by an employer with 25+ staff, they must tell you within 45 days whether a hiring decision was made.</li>
+        <li>Concerns can go to your provincial or territorial human rights commission.</li>
+      </ul>
+    </aside>
+  </div>
+</div></main>
+
+<style>
+.law{background:var(--paper)}
+.law h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.law table{width:100%;border-collapse:collapse;margin-top:16px;background:var(--bg);border-radius:12px;overflow:hidden}
+.law th,.law td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.law th{font-size:14px}
+.no{color:var(--red)}.yes{color:var(--ok)}
+.on{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.on div{background:var(--bg);border-radius:12px;padding:14px 16px;font-size:15px}
+.on b{display:block;margin-bottom:4px}
+</style>
+<section class="band law" id="law"><div class="wrap">
+  <h2>Keep it fair and lawful in Canada</h2>
+  <p class="muted" style="max-width:72ch;margin:0">Ask every candidate for a role the same core questions and score against the same criteria. Stick to what the job needs. Human rights codes are provincial and federal and broadly similar; this is general guidance, not legal advice.</p>
+  <table class="stack">
+    <thead><tr><th>Topic</th><th>Don't ask</th><th>Ask instead (if job-related)</th></tr></thead>
+    <tbody id="lawRows"></tbody>
+  </table>
+  <div class="on">
+    <div><b>Ontario postings since Jan 1, 2026</b>Employers with 25+ staff must show the pay or pay range (for roles up to $200,000) and say whether the vacancy exists.</div>
+    <div><b>Using AI in hiring?</b>Ontario requires the posting to disclose if AI is used to screen, assess or select applicants. That applies if this tool's output feeds a selection decision.</div>
+    <div><b>No “Canadian experience”</b>Ontario bans Canadian-experience requirements in public postings and application forms. Ask about relevant experience from anywhere.</div>
+    <div><b>Close the loop</b>In Ontario, interviewed candidates must hear within 45 days of their last interview whether a hiring decision has been made.</div>
+  </div>
+</div></section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const CATS={
+ beh:{n:'Behavioral',g:'Core',lf:'A specific past example, their own role in it, and what they learned. Vague “we” answers are a flag.'},
+ comp:{n:'Competency',g:'Core',lf:'Evidence of the skill in action, a clear result, and self-awareness about what made it work.'},
+ sit:{n:'Situational',g:'Core',lf:'Sound judgement, honesty and a sensible sequence of steps; how they treat other people involved.'},
+ fast:{n:'Act Fast',g:'Culture values',lf:'Bias for action with a reason: how they weighed speed against risk and prioritised.'},
+ big:{n:'Think Big',g:'Culture values',lf:'Ambition backed by a plan, creativity, and honest reflection when a bet did not pay off.'},
+ own:{n:'Own It',g:'Culture values',lf:'Accountability without blame, follow-through, and stepping up beyond their job description.'},
+ impact:{n:'Make an Impact',g:'Culture values',lf:'Measurable outcomes, targets they set and hit or missed, and how they influenced others.'},
+ change:{n:'Embrace Change',g:'Culture values',lf:'Comfort with ambiguity, learning speed, and helping others through change.'},
+ transp:{n:'Be Transparent',g:'Culture values',lf:'Integrity under pressure, owning errors openly, and giving feedback respectfully.'},
+ cust:{n:'Love Our Customers',g:'Culture values',lf:'Empathy, ownership of the customer outcome, and calm handling of tough situations.'},
+ dm:{n:'Decision Making',g:'Skills',lf:'A clear process: information gathered, options weighed, decision made, outcome reviewed.'},
+ fb:{n:'Feedback Acceptance',g:'Skills',lf:'Openness without defensiveness and a concrete change they made after feedback.'},
+ dev:{n:'Self Development',g:'Skills',lf:'Self-driven learning with a recent, specific example and goals they set.'},
+ adapt:{n:'Adaptability',g:'Skills',lf:'How they reset priorities and learned quickly when things moved.'},
+ team:{n:'Teamwork',g:'Skills',lf:'Respect for different styles, clear communication, and balancing team and individual work.'},
+ env:{n:'Work Environment',g:'Skills',lf:'Whether the environment they thrive in matches yours, and what they add to it.'},
+ screen:{n:'Screening',g:'Added for this tool',lf:'Motivation, logistics and fit with the basics of the role. Keep it job-related.'},
+ role:{n:'Role fit',g:'Added for this tool',lf:'Depth in the actual work of the role and a realistic plan for the first months.'},
+ peer:{n:'Day-to-day collaboration',g:'Added for this tool',lf:'What working next to this person would be like, week to week.'}
+};
+const Q=[];let id=0;const add=(c,list,extra)=>list.forEach(t=>Q.push(Object.assign({id:'q'+(++id),c,t},extra||{})));
+add('beh',['Give me an example of something you tried in your job that didn’t work. How did you learn from it?','Tell me about a time you knew you were right, but still had to follow directions or guidelines.','Tell me about a time you had to work closely with someone whose personality or work style clashed with yours.','Give me an example of a time you faced a conflict while working on a team. How did you handle that?','Describe a time when you struggled to build a relationship with someone important to your work. How did you eventually overcome that?']);
+add('comp',['Tell me about a time when you were required to use your creativity to solve a problem.','Tell me about a time when you supported a colleague who was struggling.','Tell me about your proudest professional accomplishment.','Tell me about a time you were dissatisfied in your work. What could have been done to make it better?']);
+add('sit',['Describe a mistake you’ve made at work.','You know that a colleague has made a mistake at work, but as far as you’re aware, only you have spotted it. What do you do?','Give me an example of a time when you were able to successfully persuade someone to see things your way at work.','Tell me about a time you disagreed with a supervisor.','Tell me about a time when you were in conflict with a peer and how the situation was resolved.','Tell me about a time you’d been on a client’s project for months and the client suddenly changed the requirements. How did you handle it?']);
+add('fast',['Can you describe a situation where you had to make a quick decision?','Tell me about a time you had to work on multiple projects at once, all with the same priority. How did you prioritise?','When have you had to make a split-second decision? How do you react under that unexpected pressure?','Give me an example of a time you managed numerous responsibilities. How did you handle that?','Tell me about a time an unexpected problem derailed your planning on a critical project. How did you recover?','Have you ever worked on a project where you had to pivot or change direction rapidly? How did you manage the transition?']);
+add('big',['Can you tell me about a time when you had to take a calculated risk?','Tell me about a time you approached a problem in an innovative way.','Can you tell me about a project you worked on that you believe you should have handled differently?','Can you tell me about a time when you made a bold and difficult decision?','Can you tell me about a time you came up with a creative solution to a problem?','Tell me about a time you took a big risk and it failed. What did you learn? What would you do differently?','Tell me about a time you were working on an initiative or goal and saw an opportunity to do something much bigger than the initial focus.','Tell me about a time you went way beyond the scope of the project and delivered.']);
+add('own',['Sometimes we have an all-hands-on-deck situation that may require everyone to work extra hours. How would you handle that?','Can you tell me about a time you made a mistake that no one else noticed?','Tell me about a time you went above and beyond to deliver a certain task.','Tell me about a time when you took on something significant outside your area of responsibility. Why was it important? What was the outcome?','Give an example of when you saw a peer struggling and decided to step in and help.','What would you do if you were asked to perform a task you’ve never done before?']);
+add('impact',['Can you tell me about a time when you did something that had a major impact?','Describe a situation in which your results were not up to your team’s or company’s expectations. What did you do to rectify it?','What important target dates did you set to reach objectives in your last job? How did you set them, what were they, and what were your results?','Give me an example of a time when you thought you were going to miss a critical target date you had committed to. What was the outcome?','Tell me about a time you had to influence your team to achieve a key objective. What strategies did you use, and what was the result?']);
+add('change',['Tell me about a skill that you recently learned.','Tell me about a time when you built out a process.']);
+add('change',['Tell me about a time when you worked under close supervision or extremely loose supervision. How did you handle that?'],{all:1});
+add('change',['When faced with an unexpected challenge, give an example of how you and your team met it. What was the outcome?','Tell me about a tough work situation you knew was coming. How did you prepare for it and what was the outcome?','Describe a work situation where customers changed their minds at the last minute. How did you handle it and what was the outcome?','Give me an example of a time when you had to deal with frequent job changes or unexpected events. What does it say about your ability to work in an ambiguous or unstructured environment?','Give me an example of how you quickly adapted to change in your work area when others were resisting it and holding on to “the old way”.','What is the biggest work-related change you have ever faced? How did you handle it, and what did you learn?','How do you stay up to date with modern technology?']);
+add('transp',['Can you tell me about a time when you had to say no?','Describe a situation where you were asked to provide information that you knew was not correct or accurate. What did you do?','Give examples of behaviours you model for others that illustrate your integrity.','Describe a time when you provided incorrect or inaccurate information. Was it discovered, and how did you handle it?','Do you give feedback to your colleagues? If so, how do you communicate it?','What do you need to do to earn and keep a reputation for credibility and integrity with your customers? Give an example.','Tell me about a time when you had to balance transparency with protecting sensitive information. How did you manage it?']);
+add('cust',['Tell me about a time when you went above and beyond to deliver exceptional customer service.','Tell me about your most challenging client-facing situation and how you handled it.','In a customer service environment, what causes most of the problems you encounter? Is there a pattern, and what actions have you taken?','Give me an example of a time when you did not meet a client’s expectations. What happened, and how did you try to put it right?','Give me an example of when you were extremely successful in pleasing a client. How did you succeed?','Give me an example of when you had to build a relationship with a customer you really disliked in order to get your job done. What steps did you take, and what was the outcome?','What would you do if an angry, dissatisfied customer confronted you? How would you resolve it, both when it is our fault and when it is not?','Describe a creative solution you developed to improve the customer experience. What inspired it, and how did customers receive it?']);
+add('dm',['Can you describe a time when you had to make a difficult decision? What was the outcome?','How do you approach making decisions when you don’t have all the information you need?','Tell me about a time when you had to make a quick decision under pressure. What was your process?']);
+add('fb',['Can you give an example of a time when you received constructive criticism? How did you handle it?','How do you typically respond to feedback from your peers or supervisors?','Describe a situation where you had to implement feedback that you initially disagreed with. What was the result?','How do you like to receive feedback, and how often?']);
+add('dev',['What steps do you take to improve your skills and knowledge?','Can you share an example of a recent professional development activity you took part in?','How do you set and achieve personal development goals?']);
+add('adapt',['Describe a time when you had to adapt to a significant change at work. How did you handle it?','How do you manage multiple tasks and priorities in a fast-paced environment?','Can you give an example of a situation where you had to learn a new skill or technology quickly?']);
+add('team',['How do you handle working with colleagues who have different work styles or perspectives?','How do you balance contributing to a team while making sure your individual tasks are done?','How do you ensure effective communication within a team?']);
+add('env',['Can you describe a work environment where you were most productive and happy?','How do you contribute to a positive team environment?']);
+add('screen',['What interests you about this role and our organization?','Walk me through your career so far and why you are looking for a change now.','What are you looking for in your next role that you don’t have today?','What are your salary expectations for this role, given the range in the posting?','Are you legally entitled to work in Canada?','When would you be available to start, and what notice do you need to give?','This role is [on-site / hybrid / remote] in [location]. Does that arrangement work for you?','Are you able to work the hours this role requires, such as [shift pattern]?']);
+add('role',['Walk me through how you would approach your first 90 days in this role.','Which part of this role is closest to work you’ve already done? Walk me through an example in detail.','How do you measure whether your work is successful?','Tell me about the most complex problem you’ve solved in a role like this one.','What would you need from your manager to do your best work here?']);
+add('peer',['How do you like to share work in progress with teammates?','What does a good handoff between teammates look like to you?','Tell me about a teammate you learned a lot from. What did they do?','How do you ask for help when you’re stuck?']);
+
+const ROLES={
+ recruiter:{n:'Recruiter',h:'Recruiter screen',d:'20–30 min · phone or video',cats:['screen','env','dev','beh'],kit:{screen:6,env:1,dev:1,beh:1},
+  tips:['Confirm the basics first: motivation, work eligibility, pay expectations, location and start date.','Use the same screen for every applicant so you can compare fairly.','Flag anything to probe for the hiring manager rather than going deep yourself.']},
+ 'hiring-manager':{n:'Hiring manager',h:'Hiring manager interview',d:'45–60 min · deep dive',cats:['role','comp','sit','impact','own','dm'],kit:{role:3,comp:2,sit:2,impact:1,own:1,dm:1},
+  tips:['Spend most of the time on the actual work: how they think, decide and deliver.','Probe each story: “What did you do?”, “What was the result?”, “What would you change?”','Decide your must-have competencies before the interview and score only against them.']},
+ peer:{n:'Peer interview',h:'Peer interview',d:'30–45 min · future teammates',cats:['peer','team','beh','fb','transp'],kit:{peer:3,team:2,beh:2,fb:1,transp:1},
+  tips:['Focus on day-to-day collaboration: would you want to work next to this person?','Leave the final hiring call to the manager; give clear evidence and a score.','Leave time for the candidate’s questions; peers give the most honest picture of the job.']},
+ panel:{n:'Panel interview',h:'Panel interview',d:'45–60 min · 3–4 interviewers',cats:['comp','sit','big','dm','adapt','cust'],kit:{comp:2,sit:2,big:1,dm:1,adapt:1,cust:1},panel:1,
+  tips:['Assign each question to one panelist before you start, so nobody talks over each other.','Everyone scores independently first, then discuss. This reduces groupthink.','One panelist keeps time and introduces the panel at the start.']},
+ culture:{n:'Culture interview',h:'Culture and values interview',d:'30–45 min · values add, not “fit”',cats:['fast','big','own','impact','change','transp','cust','env'],kit:{fast:1,big:1,own:1,impact:1,change:1,transp:1,cust:1,env:1},
+  tips:['Score against your stated values, not against “someone like us”. Look for culture add.','One question per value keeps it balanced; probe for real examples.','Watch for bias. Hobbies, accent or background are not evidence of values.']},
+ candidate:{n:'Candidate',h:'Candidate practice room',d:'Prepare for any interview',cats:Object.keys(CATS).filter(c=>c!=='screen'||1),
+  tips:['Prepare 6–8 strong stories that you can adapt to many questions.','Use STAR and keep each answer to about two minutes.','Have 2–3 thoughtful questions ready for the interviewer.']}
+};
+const ASK=['What would success look like in this role after 6 months?','What is the biggest challenge the team is facing right now?','How does the team share feedback and measure performance?','What do you enjoy most about working here?','How would you describe the team’s working style day to day?','What are the next steps in the process, and when can I expect to hear back?'];
+const LAW=[['Place of origin, citizenship','Where were you born? Are you a Canadian citizen?','Are you legally entitled to work in Canada?'],['Age','How old are you? When did you graduate?','Only if there is a legal minimum: Do you meet the minimum age for this role?'],['Family and marital status','Are you married? Do you have or plan to have children?','This role involves [X]% travel. Are you able to meet that?'],['Religion, creed','Which holidays do you observe? Do you go to church?','Are you available to work the scheduled hours, including weekends if required?'],['Disability, health','Do you have any health conditions or take medication?','Can you perform the essential duties of this role, with or without accommodation?'],['Canadian experience','Do you have Canadian work experience?','Tell me about experience relevant to this role, from anywhere.'],['Language','Is English your first language?','This role requires fluent [English/French]. How would you describe your proficiency?'],['Criminal record','Have you ever been arrested?','Only if job-related and lawful: This role requires a background check. Are you comfortable with that?'],['Sex, gender identity, sexual orientation','Any question about these','Nothing. Not job-related.']];
+
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('iqs:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('iqs:'+k,JSON.stringify(v))}catch(e){}}};
+const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
+let role='recruiter',cat='all',kit=[],panelists=['Panelist A','Panelist B','Panelist C'];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)};
+
+function suggested(r){const R=ROLES[r],out=[];for(const[c,n]of Object.entries(R.kit))Q.filter(q=>q.c===c).slice(0,n).forEach(q=>out.push({id:q.id,s:0,n:'',p:''}));
+ const all=Q.find(q=>q.all);if(all&&!out.some(k=>k.id===all.id))out.push({id:all.id,s:0,n:'',p:''});return out}
+function load(){kit=store.get('kit:'+role,null)||suggested(role);panelists=store.get('panelists',panelists);
+ const m=store.get('meta:'+role,{});$('#cand').value=m.c||'';$('#pos').value=m.p||''}
+function save(){store.set('kit:'+role,kit);store.set('panelists',panelists);store.set('meta:'+role,{c:$('#cand').value,p:$('#pos').value})}
+
+function renderTabs(){$('#tabs').innerHTML=Object.entries(ROLES).map(([k,r])=>`<a href="#${k}" ${k===role?'aria-current="page"':''}>${r.n}</a>`).join('')}
+function renderBrief(){const R=ROLES[role];
+ $('#brief').innerHTML=`<div><h2>${R.h}</h2><div class="facts"><span>${R.d}</span>${R.cats.length<12?R.cats.map(c=>`<span>${CATS[c].n}</span>`).join(''):'<span>All topics</span>'}</div></div>
+ <div class="tips"><b>How to run it</b><ul>${R.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`}
+function renderChips(){const R=ROLES[role],rec=$('#recOnly').checked,cs=rec?R.cats:Object.keys(CATS);if(cat!=='all'&&!cs.includes(cat))cat='all';
+ $('#chips').innerHTML=[['all','All']].concat(cs.map(c=>[c,CATS[c].n])).map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join('')}
+function renderBank(){const R=ROLES[role],rec=$('#recOnly').checked,s=$('#q').value.trim().toLowerCase(),inKit=new Set(kit.map(k=>k.id));
+ const list=Q.filter(q=>(!rec||R.cats.includes(q.c)||q.all)&&(cat==='all'||q.c===cat)&&(!s||q.t.toLowerCase().includes(s)||CATS[q.c].n.toLowerCase().includes(s)));
+ $('#bankCount').textContent=`${list.length} of ${Q.length} questions`;
+ let g='',h='';for(const q of list){const G=CATS[q.c].g;if(G!==g){g=G;h+=`<div class="gh">${G}</div>`}
+  const on=inKit.has(q.id);h+=`<div class="q"><div><p>${esc(q.t)}</p><span class="tag"><b>${CATS[q.c].n}</b>${q.all?' · suggested for all roles':''}</span></div><button class="add" data-id="${q.id}" aria-pressed="${on}" aria-label="${on?'Remove from':'Add to'} kit">${on?'✓':'+'}</button></div>`}
+ $('#bank').innerHTML=h||'<p class="empty">No questions match. Try another word or untick “Recommended”.</p>'}
+function renderKit(){const R=ROLES[role];$('#kitTitle').textContent=R.panel?'Panel kit and scorecard':'Your interview kit';
+ $('#panelists').hidden=!R.panel;if(R.panel)$('#panelists').innerHTML='<span class="small muted">Panelists</span>'+panelists.map((p,i)=>`<input data-pi="${i}" value="${esc(p)}" aria-label="Panelist ${i+1} name">`).join('')+'<button class="mini" id="addP">+ Add</button>';
+ if(!kit.length){$('#kit').innerHTML='<li class="empty">Your kit is empty. Add questions from the bank with +, or press “Reset to suggested”.</li>'}
+ else $('#kit').innerHTML=kit.map((k,i)=>{const q=byId[k.id];return `<li class="ki" data-i="${i}"><div class="kh"><span class="num">${i+1}</span><div><p>${esc(q.t)}</p><div class="lf"><b>${CATS[q.c].n}.</b> Listen for: ${CATS[q.c].lf}</div></div>
+  <div class="row" style="margin:0;flex-wrap:nowrap"><button class="mini" data-mv="-1" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="mini" data-mv="1" aria-label="Move down" ${i<kit.length-1?'':'disabled'}>↓</button><button class="mini" data-rm aria-label="Remove">✕</button></div></div>
+  <div class="row"><div class="rate" role="group" aria-label="Score">${[1,2,3,4,5].map(n=>`<button data-s="${n}" aria-pressed="${k.s===n}" title="${['','No evidence','Weak','Meets the bar','Strong','Exceptional'][n]}">${n}</button>`).join('')}</div>
+  ${R.panel?`<select data-p aria-label="Asked by"><option value="">Asked by…</option>${panelists.map(p=>`<option ${p===k.p?'selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div>
+  <textarea data-n placeholder="Evidence and notes: what they said, not your impression">${esc(k.n)}</textarea></li>`}).join('');
+ renderScore()}
+function renderScore(){const sc=kit.filter(k=>k.s),avg=sc.length?sc.reduce((a,k)=>a+k.s,0)/sc.length:0;
+ const v=!sc.length?'Not scored yet':avg>=4.2?'Strong yes':avg>=3.5?'Lean yes':avg>=2.6?'Mixed, discuss':'Lean no';
+ $('#score').innerHTML=`<span class="big">${sc.length?avg.toFixed(1):'–'}<span class="muted" style="font-size:20px"> / 5</span></span><span><b>${v}</b><br><span class="small muted">${sc.length} of ${kit.length} questions scored · 1 no evidence · 3 meets the bar · 5 exceptional</span></span>`}
+
+function copyText(){const R=ROLES[role],sc=kit.filter(k=>k.s),avg=sc.length?(sc.reduce((a,k)=>a+k.s,0)/sc.length).toFixed(1):'–';
+ const t=[`${R.h} — scorecard`,`Candidate: ${$('#cand').value||'—'}   Position: ${$('#pos').value||'—'}`,''].concat(kit.map((k,i)=>{const q=byId[k.id];return `${i+1}. [${CATS[q.c].n}] ${q.t}${k.p?`\n   Asked by: ${k.p}`:''}\n   Score: ${k.s||'—'}/5\n   Notes: ${k.n||'—'}`}),['',`Average: ${avg}/5 (${sc.length} of ${kit.length} scored)`]).join('\n');
+ navigator.clipboard.writeText(t).then(()=>toast('Scorecard copied'),()=>toast('Copy was blocked by the browser'))}
+
+// candidate practice
+let pList=[],pI=0,pTimer=null,pLeft=120;
+function pBuild(){const f=$('#pFilter').value;pList=Q.filter(q=>q.c!=='screen'?(f==='all'||q.c===f):(f==='all'||f==='screen'));pI=Math.min(pI,pList.length-1);pShow()}
+function pShow(){const q=pList[pI];if(!q)return;$('#pCat').textContent=CATS[q.c].n;$('#pPos').textContent=`${pI+1} / ${pList.length}`;$('#pQ').textContent=q.t;
+ $('#pLf').textContent='What interviewers listen for: '+CATS[q.c].lf;const d=store.get('star:'+q.id,{});document.querySelectorAll('.star textarea').forEach(t=>t.value=d[t.dataset.k]||'');pReset()}
+function pReset(){clearInterval(pTimer);pTimer=null;pLeft=120;pTick();$('#pTimer').textContent='Start 2-min timer'}
+function pTick(){$('#pTime').textContent=`${Math.floor(pLeft/60)}:${String(pLeft%60).padStart(2,'0')}`}
+
+function show(){const r=location.hash.slice(1);role=ROLES[r]?r:'recruiter';cat='all';renderTabs();renderBrief();
+ const cand=role==='candidate';$('#interviewer').hidden=cand;$('#candidate').hidden=!cand;
+ $('#law').querySelector('h2').textContent=cand?'Know what employers can and can’t ask':'Keep it fair and lawful in Canada';
+ if(cand){if(!pList.length)pBuild();else pShow()}else{load();renderChips();renderBank();renderKit()}}
+
+$('#tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();location.hash=a.getAttribute('href').slice(1)}});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;renderChips();renderBank()}});
+$('#q').addEventListener('input',renderBank);$('#recOnly').addEventListener('change',()=>{renderChips();renderBank()});
+$('#bank').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const i=kit.findIndex(k=>k.id===b.dataset.id);
+ if(i>=0)kit.splice(i,1);else kit.push({id:b.dataset.id,s:0,n:'',p:''});save();renderBank();renderKit()});
+$('#kit').addEventListener('click',e=>{const li=e.target.closest('.ki');if(!li)return;const i=+li.dataset.i,b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s){kit[i].s=kit[i].s===+b.dataset.s?0:+b.dataset.s;save();li.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===kit[i].s));renderScore();return}
+ if(b.dataset.mv){const j=i+ +b.dataset.mv;[kit[i],kit[j]]=[kit[j],kit[i]]}else if(b.hasAttribute('data-rm'))kit.splice(i,1);save();renderKit();renderBank()});
+$('#kit').addEventListener('input',e=>{const li=e.target.closest('.ki');if(!li)return;const k=kit[+li.dataset.i];if(e.target.dataset.n!==undefined)k.n=e.target.value;save()});
+$('#kit').addEventListener('change',e=>{const li=e.target.closest('.ki');if(li&&e.target.dataset.p!==undefined){kit[+li.dataset.i].p=e.target.value;save()}});
+$('#panelists').addEventListener('input',e=>{if(e.target.dataset.pi!==undefined){const i=+e.target.dataset.pi,old=panelists[i];panelists[i]=e.target.value;kit.forEach(k=>{if(k.p===old)k.p=e.target.value});save()}});
+$('#panelists').addEventListener('change',renderKit);
+$('#panelists').addEventListener('click',e=>{if(e.target.id==='addP'){panelists.push('Panelist '+String.fromCharCode(65+panelists.length));save();renderKit()}});
+$('#suggest').addEventListener('click',()=>{kit=suggested(role);save();renderBank();renderKit();toast('Suggested kit restored')});
+$('#clear').addEventListener('click',()=>{kit=[];save();renderBank();renderKit()});
+$('#copy').addEventListener('click',copyText);
+['#cand','#pos'].forEach(s=>$(s).addEventListener('input',save));
+
+$('#pFilter').innerHTML='<option value="all">All topics</option>'+Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
+$('#pFilter').addEventListener('change',()=>{pI=0;pBuild()});
+$('#pNext').addEventListener('click',()=>{pI=(pI+1)%pList.length;pShow()});
+$('#pPrev').addEventListener('click',()=>{pI=(pI-1+pList.length)%pList.length;pShow()});
+$('#pRand').addEventListener('click',()=>{pI=Math.floor(Math.random()*pList.length);pShow()});
+$('#pTimer').addEventListener('click',()=>{if(pTimer){pReset();return}$('#pTimer').textContent='Reset';pTimer=setInterval(()=>{pLeft--;pTick();if(pLeft<=0){clearInterval(pTimer);pTimer=null;$('#pTime').textContent='Time';$('#pTimer').textContent='Restart'}},1000)});
+document.querySelector('.star').addEventListener('input',()=>{const q=pList[pI];if(!q)return;const d={};document.querySelectorAll('.star textarea').forEach(t=>d[t.dataset.k]=t.value);store.set('star:'+q.id,d)});
+$('#askList').innerHTML=ASK.map(a=>`<li>${a}</li>`).join('');
+$('#lawRows').innerHTML=LAW.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td class="no">${b}</td><td class="yes">${c}</td></tr>`).join('');
+
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
