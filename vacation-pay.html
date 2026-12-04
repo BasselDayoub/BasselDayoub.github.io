@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vacation Pay &amp; Entitlement Calculator (Québec &amp; Federal) – Bassel Dayoub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+
+  :root {
+    --green: #1a9e72;
+    --green-light: #e3f5ed;
+    --green-border: #b8e5d0;
+    --green-dark: #0d6b50;
+    --text-primary: #111;
+    --text-secondary: #555;
+    --text-muted: #999;
+    --border: #e5e5e0;
+    --bg: #ffffff;
+    --bg-secondary: #f7f7f5;
+    --amber-bg: #fff8e6;
+    --amber-line: #f2d98c;
+    --amber-ink: #7a5a00;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .container { max-width: 100%; margin: 0 auto; }
+
+  .page-header {
+    background: var(--bg); border-radius: 16px; padding: 1.8rem 2rem; margin-bottom: 1.5rem;
+    border: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .header-left h1 { font-family: 'DM Serif Display', serif; font-size: 26px; font-weight: 400; margin-bottom: 4px; }
+  .header-left p { font-size: 13.5px; color: var(--text-secondary); font-weight: 300; }
+  .header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .page-tag {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--green-dark); background: var(--green-light); border: 1px solid var(--green-border);
+    padding: 5px 12px; border-radius: 20px; white-space: nowrap;
+  }
+  .page-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+  .lang-toggle { display: flex; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+  .lang-toggle button {
+    font-family: inherit; font-size: 11.5px; font-weight: 500; padding: 5px 11px; border: none; background: var(--bg);
+    color: var(--text-secondary); cursor: pointer;
+  }
+  .lang-toggle button.active { background: var(--green); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: start; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+  .panel-header {
+    padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--bg-secondary);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .panel-header .title { display: flex; align-items: center; gap: 8px; }
+  .panel-header h2 { font-size: 13px; font-weight: 500; }
+  .panel-header .icon { font-size: 16px; }
+
+  .form-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.1rem; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .field-row { grid-template-columns: 1fr; } }
+
+  label, .label { font-size: 12px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.03em; }
+  .hint { font-size: 11.5px; color: var(--text-muted); font-weight: 300; line-height: 1.5; }
+  .optional-tag { font-size: 10px; color: var(--text-muted); font-weight: 300; margin-left: 4px; }
+
+  input, select {
+    font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 300; color: var(--text-primary);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; outline: none;
+    transition: border-color 0.15s; width: 100%;
+  }
+  input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(26,158,114,0.08); }
+
+  .currency-wrap { position: relative; }
+  .currency-wrap input { padding-left: 46px; }
+  .currency-symbol {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 13px; color: var(--text-muted); pointer-events: none;
+  }
+
+  .seg { display: flex; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; }
+  .seg button {
+    flex: 1; font-family: 'DM Sans', sans-serif; font-size: 12.5px; padding: 7px 10px; border-radius: 6px; border: none;
+    background: transparent; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; line-height: 1.3;
+  }
+  .seg button small { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 300; }
+  .seg button.active { background: var(--bg); color: var(--text-primary); font-weight: 500; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+  .check input { width: auto; margin-top: 3px; accent-color: var(--green); }
+
+  .subgroup { border-left: 2px solid var(--green-border); padding-left: 12px; display: flex; flex-direction: column; gap: 1rem; }
+  .divider { height: 1px; background: var(--border); margin: 0.2rem 0; }
+
+  /* Output */
+  .output-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.2rem; }
+  .badge {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500;
+    background: var(--green-light); color: var(--green-dark); border: 1px solid var(--green-border);
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+  .stat { border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; }
+  .stat.main { background: var(--green-light); border-color: var(--green-border); }
+  .stat .k { font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .stat .v { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--green-dark); line-height: 1.2; margin-top: 4px; }
+  .stat.compact .v { font-size: 20px; }
+  .stat .s { font-size: 12px; color: var(--text-secondary); font-weight: 300; margin-top: 2px; line-height: 1.4; }
+
+  .section-title { font-size: 10.5px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+
+  .rows { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .row { display: flex; justify-content: space-between; gap: 1rem; padding: 9px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: none; }
+  .row .l { color: var(--text-secondary); font-weight: 300; }
+  .row .r { font-weight: 500; text-align: right; }
+  .row.total { background: var(--bg-secondary); }
+  .row.total .r { color: var(--green-dark); font-size: 14px; }
+
+  table.tiers { width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  table.tiers th { text-align: left; font-weight: 500; color: var(--text-secondary); background: var(--bg-secondary); padding: 8px 12px; font-size: 11.5px; }
+  table.tiers td { padding: 8px 12px; border-top: 1px solid var(--border); font-weight: 300; }
+  table.tiers tr.current td { background: var(--green-light); font-weight: 500; color: var(--green-dark); }
+  table.tiers tr.current td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+
+  .notes { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .notes li { font-size: 12.5px; color: var(--text-secondary); font-weight: 300; line-height: 1.55; padding-left: 16px; position: relative; }
+  .notes li::before { content: ''; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .notes strong { font-weight: 500; color: var(--text-primary); }
+
+  .alert { background: var(--amber-bg); border: 1px solid var(--amber-line); color: var(--amber-ink); border-radius: 10px; padding: 0.8rem 1rem; font-size: 12.5px; line-height: 1.55; }
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--text-muted); font-size: 13px; font-weight: 300; line-height: 1.6; }
+  .empty .ico { font-size: 32px; opacity: 0.35; display: block; margin-bottom: 8px; }
+
+  .source { font-size: 11.5px; color: var(--text-muted); font-weight: 300; line-height: 1.55; border-top: 1px solid var(--border); padding-top: 0.9rem; }
+  .source a { color: var(--green-dark); }
+
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .action-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 12.5px; padding: 8px 16px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text-secondary); cursor: pointer; transition: all 0.15s;
+  }
+  .action-btn:hover { background: var(--bg-secondary); border-color: #ccc; color: var(--text-primary); }
+  .action-btn.done { background: var(--green-light); border-color: var(--green-border); color: var(--green-dark); }
+
+  .tool-footer { margin-top: 1.5rem; text-align: center; font-size: 11.5px; color: var(--text-muted); font-weight: 300; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .form-panel, .action-row, .lang-toggle, .tool-footer { display: none !important; }
+    .main-grid { grid-template-columns: 1fr; }
+    .panel, .page-header { border: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="page-header">
+    <div class="header-left">
+      <h1 data-i18n="title">Vacation Pay &amp; Entitlement Calculator</h1>
+      <p data-i18n="subtitle">Vacation weeks and vacation pay by years of service, for Québec and federally regulated employers.</p>
+    </div>
+    <div class="header-right">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="active">EN</button>
+        <button type="button" data-lang="fr">FR</button>
+      </div>
+      <span class="page-tag" data-i18n="tag">Free HR Tool · Canada</span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- FORM -->
+    <div class="panel form-panel">
+      <div class="panel-header"><div class="title"><span class="icon">✏️</span><h2 data-i18n="inputs">Employee details</h2></div></div>
+      <div class="form-body">
+
+        <div class="field">
+          <span class="label" data-i18n="lawLabel">Which law applies?</span>
+          <div class="seg" id="lawSeg">
+            <button type="button" data-val="qc" class="active"><span data-i18n="lawQc">Québec</span><small data-i18n="lawQcSub">Act respecting labour standards</small></button>
+            <button type="button" data-val="fed"><span data-i18n="lawFed">Federal</span><small data-i18n="lawFedSub">Canada Labour Code</small></button>
+          </div>
+          <span class="hint" data-i18n="lawHint">Federal applies to federally regulated employers (banks, airlines, telecom, rail, interprovincial transport). Most other Québec employers follow the Québec Act.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" data-i18n="modeLabel">What do you need?</span>
+          <div class="seg" id="modeSeg">
+            <button type="button" data-val="annual" class="active"><span data-i18n="modeAnnual">Annual entitlement</span><small data-i18n="modeAnnualSub">Weeks and pay for a completed year</small></button>
+            <button type="button" data-val="term"><span data-i18n="modeTerm">Employment ending</span><small data-i18n="modeTermSub">Vacation pay owed at exit</small></button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="hire" data-i18n="hire">Hire date</label>
+            <input type="date" id="hire">
+          </div>
+          <div class="field">
+            <label for="dpw" data-i18n="dpw">Days worked per week</label>
+            <select id="dpw">
+              <option>7</option><option>6</option><option selected>5</option><option>4</option><option>3</option><option>2</option><option>1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="yearEnd" id="yearEndLabel">End of the reference year</label>
+          <input type="date" id="yearEnd">
+          <span class="hint" id="yearEndHint"></span>
+        </div>
+
+        <!-- Annual -->
+        <div id="annualFields" class="subgroup">
+          <div class="field">
+            <label for="wages" id="wagesLabel">Gross wages earned during that year</label>
+            <div class="currency-wrap"><span class="currency-symbol">CAD</span><input type="number" id="wages" min="0" step="0.01" placeholder="e.g. 62000"></div>
+            <span class="hint" data-i18n="wagesHint">Gross pay for the period, before deductions. Leave blank to see the entitlement only.</span>
+          </div>
+        </div>
+
+        <!-- Termination -->
+        <div id="termFields" class="subgroup" hidden>
+          <div class="field">
+            <label for="termDate" data-i18n="termDate">Last day of employment</label>
+            <input type="date" id="termDate">
+          </div>
+          <div class="field">
+            <label for="wagesCur" id="wagesCurLabel">Gross wages earned since the start of the current year</label>
+            <div class="currency-wrap"><span class="currency-symbol">CAD</span><input type="number" id="wagesCur" min="0" step="0.01" placeholder="e.g. 31000"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="prevOwed"><span data-i18n="prevOwed">Vacation for the last completed year has not been taken or paid yet</span></label>
+          <div class="field" id="prevWagesField" hidden>
+            <label for="wagesPrev" data-i18n="wagesPrev">Gross wages earned in that completed year</label>
+            <div class="currency-wrap"><span class="currency-symbol">CAD</span><input type="number" id="wagesPrev" min="0" step="0.01" placeholder="e.g. 60000"></div>
+          </div>
+          <div class="field">
+            <label for="paidAlready"><span data-i18n="paidAlready">Vacation pay already paid for the current year</span><span class="optional-tag" data-i18n="optional">(optional)</span></label>
+            <div class="currency-wrap"><span class="currency-symbol">CAD</span><input type="number" id="paidAlready" min="0" step="0.01" placeholder="0"></div>
+            <span class="hint" data-i18n="paidHint">For example, vacation taken in advance or vacation pay added to each pay.</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="policyWeeks"><span data-i18n="policy">Company policy, if more generous</span><span class="optional-tag" data-i18n="optional">(optional)</span></label>
+          <select id="policyWeeks">
+            <option value="0" data-i18n="policyNone">Statutory minimum only</option>
+            <option value="3">3 weeks</option>
+            <option value="4">4 weeks</option>
+            <option value="5">5 weeks</option>
+            <option value="6">6 weeks</option>
+          </select>
+          <span class="hint" data-i18n="policyHint">Compared against the legal minimum. The employee always gets the more generous of the two.</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="panel output-panel">
+      <div class="panel-header">
+        <div class="title"><span class="icon">📊</span><h2 data-i18n="result">Result</h2></div>
+        <span class="badge" id="badge">Québec · LNT</span>
+      </div>
+      <div class="output-body" id="out"></div>
+    </div>
+
+  </div>
+
+  <div class="tool-footer" data-i18n="footer">Built by Bassel Dayoub · Free to use · Statutory minimums checked December 2026, not legal advice</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Text ----------
+  var T = {
+    en: {
+      title: 'Vacation Pay & Entitlement Calculator',
+      subtitle: 'Vacation weeks and vacation pay by years of service, for Québec and federally regulated employers.',
+      tag: 'Free HR Tool · Canada',
+      inputs: 'Employee details', result: 'Result',
+      lawLabel: 'Which law applies?', lawQc: 'Québec', lawQcSub: 'Act respecting labour standards',
+      lawFed: 'Federal', lawFedSub: 'Canada Labour Code',
+      lawHint: 'Federal applies to federally regulated employers (banks, airlines, telecom, rail, interprovincial transport). Most other Québec employers follow the Québec Act.',
+      modeLabel: 'What do you need?', modeAnnual: 'Annual entitlement', modeAnnualSub: 'Weeks and pay for a completed year',
+      modeTerm: 'Employment ending', modeTermSub: 'Vacation pay owed at exit',
+      hire: 'Hire date', dpw: 'Days worked per week',
+      yearEndQc: 'End of the reference year', yearEndFed: 'End of the year of employment',
+      yearEndQcTerm: 'End of the last completed reference year', yearEndFedTerm: 'End of the last completed year of employment',
+      yearEndHintQc: 'The default reference year is May 1 to April 30. Change it if your company uses another 12-month period.',
+      yearEndHintFed: 'By default, a year of employment runs from the hire-date anniversary. Change it if you use a calendar year or another fixed year.',
+      wagesLabel: 'Gross wages earned during that year',
+      wagesHint: 'Gross pay for the period, before deductions. Leave blank to see the entitlement only.',
+      termDate: 'Last day of employment',
+      wagesCur: 'Gross wages earned since {d}',
+      prevOwed: 'Vacation for the last completed year has not been taken or paid yet',
+      wagesPrev: 'Gross wages earned in that completed year',
+      paidAlready: 'Vacation pay already paid for the current year', optional: '(optional)',
+      paidHint: 'For example, vacation taken in advance or vacation pay added to each pay.',
+      policy: 'Company policy, if more generous', policyNone: 'Statutory minimum only',
+      policyHint: 'Compared against the legal minimum. The employee always gets the more generous of the two.',
+      footer: 'Built by Bassel Dayoub · Free to use · Statutory minimums checked December 2026, not legal advice',
+      weeks: function (n) { return n + (n === 1 ? ' week' : ' weeks'); },
+      days: function (n) { return n + (n === 1 ? ' day' : ' days'); },
+      empty: 'Enter a hire date to see the entitlement.',
+      errHireAfter: 'The hire date is after the end of the year you selected. Choose a later year end.',
+      errTermBefore: 'The last day of employment must be after the end of the last completed year.',
+      errTermGap: 'The last day of employment is more than a year after the last completed year. Move the year end forward.',
+      kTime: 'Vacation time', kPct: 'Vacation pay rate', kPay: 'Vacation pay', kOwed: 'Total vacation pay owed',
+      ofWages: 'of gross wages', enterWages: 'Enter wages to calculate',
+      perWeek: '≈ {a} per week of vacation',
+      service: 'Service', serviceAt: 'Service on {d}',
+      yrsMos: function (y, m) {
+        var mm = m + (m === 1 ? ' month' : ' months');
+        if (!y) return mm;
+        return y + (y === 1 ? ' year' : ' years') + (m ? ', ' + mm : '');
+      },
+      period: 'Period', periodRange: '{a} to {b}',
+      takeBy: 'Vacation must be taken by', grantBy: 'Vacation must start by',
+      notYet: 'Not yet', notYetSub: 'Entitled to 2 weeks after 1 full year',
+      daysSub: '1 day per full month of service ({m} months), up to 2 weeks',
+      breakdown: 'Breakdown', curYear: 'Current year: {w} × {p}', prevYear: 'Completed year: {w} × {p}', lessPaid: 'Less vacation pay already paid',
+      tiersTitle: 'Statutory minimum by years of service', thService: 'Service', thVacation: 'Vacation', thPay: 'Pay',
+      notesTitle: 'Good to know', next: 'Next step up: {x} at the end of the year ending {d}.',
+      policyApplied: 'Company policy applied: {w} instead of the legal minimum of {m}. The pay rate shown ({p}) is the common 2% per week of vacation; check your policy wording.',
+      policyNoEffect: 'The legal minimum already matches or beats the {w} policy you selected.',
+      copy: 'Copy summary', copied: 'Copied ✓', print: 'Print',
+      sourceQc: 'Source: Act respecting labour standards (CQLR c N-1.1), ss. 66–77; CNESST, “Annual vacation”. Checked December 2026.',
+      sourceFed: 'Source: Canada Labour Code, Part III, ss. 183–188 (current to November 12, 2026). Checked December 2026.',
+      tiersQc: [['Less than 1 year', '1 day / full month (max 2 weeks)', '4%'], ['1 to less than 3 years', '2 weeks', '4%'], ['3 years or more', '3 weeks', '6%']],
+      tiersFed: [['Less than 1 year', 'None yet (4% paid if employment ends)', '4%'], ['1 to less than 5 years', '2 weeks', '4%'], ['5 to less than 10 years', '3 weeks', '6%'], ['10 years or more', '4 weeks', '8%']],
+      nQc: [
+        'Service is counted on the <strong>last day of the reference year</strong> (April 30 by default). Absences don’t interrupt service as long as the employment contract continues.',
+        'An employee entitled to 2 weeks may ask for <strong>a 3rd week without pay</strong>; the employer must grant it.',
+        'The employer sets the dates but must give <strong>at least 4 weeks’ notice</strong>. Vacation pay is paid in a single amount before the vacation starts.',
+        'Paying out vacation instead of letting the employee take it is generally <strong>not allowed</strong>, except in a few cases set out in the Act.',
+        'For sick leave (up to 26 weeks) or maternity/paternity leave in the reference year, the Act sets a special calculation based on the average weekly wage. Use the CNESST calculator for those cases.'
+      ],
+      nQcTerm: [
+        'When employment ends, the employee is owed vacation pay on the wages of the current, unfinished reference year, plus any vacation pay for a completed year that hasn’t been paid yet.',
+        'The rate (4% or 6%) depends on the employee’s uninterrupted service at the end of employment.'
+      ],
+      nFed: [
+        'Vacation must be granted <strong>no later than 10 months</strong> after the end of the year of employment it was earned in.',
+        'Vacation is taken in one period unless the employee asks in writing and the employer agrees in writing to split it.',
+        'If a general holiday falls during vacation, the vacation is extended by one day and the holiday is paid on top.',
+        'Employees can interrupt or postpone vacation to take certain leaves (for example, sick leave or bereavement leave).'
+      ],
+      nFedTerm: [
+        'Within <strong>30 days</strong> after employment ends, the employer must pay any unpaid vacation pay for completed years, plus the applicable rate on wages earned in the current, unfinished year (s. 188).',
+        'This applies even if the employee had less than 1 year of service: 4% of wages earned is still owed.'
+      ],
+      sumTitle: 'Vacation summary',
+      lawQcName: 'Québec · LNT', lawFedName: 'Federal · Canada Labour Code'
+    },
+    fr: {
+      title: 'Calculateur de vacances et d’indemnité de vacances',
+      subtitle: 'Semaines de vacances et indemnité selon les années de service, pour le Québec et les employeurs sous compétence fédérale.',
+      tag: 'Outil RH gratuit · Canada',
+      inputs: 'Renseignements', result: 'Résultat',
+      lawLabel: 'Quelle loi s’applique?', lawQc: 'Québec', lawQcSub: 'Loi sur les normes du travail',
+      lawFed: 'Fédéral', lawFedSub: 'Code canadien du travail',
+      lawHint: 'Le Code canadien du travail vise les entreprises sous compétence fédérale (banques, transport aérien, télécommunications, chemins de fer, transport interprovincial). La plupart des autres employeurs québécois suivent la Loi sur les normes du travail.',
+      modeLabel: 'Que voulez-vous calculer?', modeAnnual: 'Droit annuel', modeAnnualSub: 'Semaines et indemnité d’une année terminée',
+      modeTerm: 'Fin d’emploi', modeTermSub: 'Indemnité due au départ',
+      hire: 'Date d’embauche', dpw: 'Jours travaillés par semaine',
+      yearEndQc: 'Fin de l’année de référence', yearEndFed: 'Fin de l’année de service',
+      yearEndQcTerm: 'Fin de la dernière année de référence terminée', yearEndFedTerm: 'Fin de la dernière année de service terminée',
+      yearEndHintQc: 'Par défaut, l’année de référence va du 1er mai au 30 avril. Modifiez la date si votre entreprise utilise une autre période de 12 mois.',
+      yearEndHintFed: 'Par défaut, l’année de service commence à la date anniversaire d’embauche. Modifiez la date si vous utilisez l’année civile ou une autre année fixe.',
+      wagesLabel: 'Salaire brut gagné pendant cette année',
+      wagesHint: 'Salaire brut de la période, avant retenues. Laissez vide pour voir seulement la durée des vacances.',
+      termDate: 'Dernier jour d’emploi',
+      wagesCur: 'Salaire brut gagné depuis le {d}',
+      prevOwed: 'Les vacances de la dernière année terminée n’ont pas encore été prises ni payées',
+      wagesPrev: 'Salaire brut gagné pendant cette année terminée',
+      paidAlready: 'Indemnité déjà versée pour l’année en cours', optional: '(facultatif)',
+      paidHint: 'Par exemple, des vacances prises à l’avance ou une indemnité ajoutée à chaque paie.',
+      policy: 'Politique de l’entreprise, si plus généreuse', policyNone: 'Minimum légal seulement',
+      policyHint: 'Comparée au minimum légal. L’employé reçoit toujours la plus avantageuse des deux.',
+      footer: 'Conçu par Bassel Dayoub · Gratuit · Minimums légaux vérifiés en décembre 2026, ne constitue pas un avis juridique',
+      weeks: function (n) { return n + (n === 1 ? ' semaine' : ' semaines'); },
+      days: function (n) { return n + (n === 1 ? ' jour' : ' jours'); },
+      empty: 'Entrez une date d’embauche pour voir le droit aux vacances.',
+      errHireAfter: 'La date d’embauche est postérieure à la fin de l’année choisie. Choisissez une fin d’année plus récente.',
+      errTermBefore: 'Le dernier jour d’emploi doit être après la fin de la dernière année terminée.',
+      errTermGap: 'Le dernier jour d’emploi tombe plus d’un an après la dernière année terminée. Avancez la fin d’année.',
+      kTime: 'Durée des vacances', kPct: 'Taux de l’indemnité', kPay: 'Indemnité de vacances', kOwed: 'Indemnité totale due',
+      ofWages: 'du salaire brut', enterWages: 'Entrez le salaire pour calculer',
+      perWeek: '≈ {a} par semaine de vacances',
+      service: 'Service continu', serviceAt: 'Service au {d}',
+      yrsMos: function (y, m) {
+        if (!y) return m + ' mois';
+        return y + (y === 1 ? ' an' : ' ans') + (m ? ' et ' + m + ' mois' : '');
+      },
+      period: 'Période', periodRange: 'du {a} au {b}',
+      takeBy: 'Vacances à prendre au plus tard le', grantBy: 'Vacances à commencer au plus tard le',
+      notYet: 'Pas encore', notYetSub: 'Droit à 2 semaines après 1 an complet',
+      daysSub: '1 jour par mois complet de service ({m} mois), jusqu’à 2 semaines',
+      breakdown: 'Détail', curYear: 'Année en cours : {w} × {p}', prevYear: 'Année terminée : {w} × {p}', lessPaid: 'Moins l’indemnité déjà versée',
+      tiersTitle: 'Minimum légal selon les années de service', thService: 'Service', thVacation: 'Vacances', thPay: 'Indemnité',
+      notesTitle: 'À savoir', next: 'Prochain palier : {x} à la fin de l’année se terminant le {d}.',
+      policyApplied: 'Politique de l’entreprise appliquée : {w} au lieu du minimum légal de {m}. Le taux affiché ({p}) suit la pratique courante de 2 % par semaine de vacances; vérifiez le libellé de votre politique.',
+      policyNoEffect: 'Le minimum légal égale ou dépasse déjà la politique de {w} choisie.',
+      copy: 'Copier le résumé', copied: 'Copié ✓', print: 'Imprimer',
+      sourceQc: 'Source : Loi sur les normes du travail (RLRQ c N-1.1), art. 66 à 77; CNESST, « Vacances annuelles ». Vérifié en décembre 2026.',
+      sourceFed: 'Source : Code canadien du travail, partie III, art. 183 à 188 (à jour au 12 novembre 2026). Vérifié en décembre 2026.',
+      tiersQc: [['Moins de 1 an', '1 jour / mois complet (max. 2 semaines)', '4 %'], ['1 an à moins de 3 ans', '2 semaines', '4 %'], ['3 ans et plus', '3 semaines', '6 %']],
+      tiersFed: [['Moins de 1 an', 'Aucune (4 % versé en fin d’emploi)', '4 %'], ['1 an à moins de 5 ans', '2 semaines', '4 %'], ['5 ans à moins de 10 ans', '3 semaines', '6 %'], ['10 ans et plus', '4 semaines', '8 %']],
+      nQc: [
+        'Le service continu se calcule au <strong>dernier jour de l’année de référence</strong> (30 avril par défaut). Les absences n’interrompent pas le service tant que le contrat de travail se poursuit.',
+        'L’employé qui a droit à 2 semaines peut demander <strong>une 3e semaine sans salaire</strong>; l’employeur doit l’accorder.',
+        'L’employeur fixe les dates, mais doit donner un <strong>préavis d’au moins 4 semaines</strong>. L’indemnité est versée en un seul montant avant le départ en vacances.',
+        'Remplacer les vacances par une indemnité est en général <strong>interdit</strong>, sauf dans quelques cas prévus par la Loi.',
+        'En cas d’absence pour maladie (jusqu’à 26 semaines) ou de congé de maternité ou de paternité pendant l’année de référence, la Loi prévoit un calcul particulier fondé sur le salaire hebdomadaire moyen. Utilisez alors le calculateur de la CNESST.'
+      ],
+      nQcTerm: [
+        'À la fin de l’emploi, l’employé a droit à l’indemnité sur le salaire de l’année de référence en cours, plus toute indemnité d’une année terminée qui n’a pas encore été versée.',
+        'Le taux (4 % ou 6 %) dépend du service continu de l’employé à la fin de l’emploi.'
+      ],
+      nFed: [
+        'Les vacances doivent être accordées <strong>au plus tard 10 mois</strong> après la fin de l’année de service pendant laquelle elles ont été acquises.',
+        'Les vacances se prennent en une seule période, sauf si l’employé le demande par écrit et que l’employeur accepte par écrit de les fractionner.',
+        'Si un jour férié tombe pendant les vacances, celles-ci sont prolongées d’un jour et le jour férié est payé en plus.',
+        'L’employé peut interrompre ou reporter ses vacances pour prendre certains congés (par exemple, congé de maladie ou de décès).'
+      ],
+      nFedTerm: [
+        'Dans les <strong>30 jours</strong> suivant la fin de l’emploi, l’employeur doit verser toute indemnité impayée des années terminées, plus le taux applicable sur le salaire de l’année en cours (art. 188).',
+        'Cela s’applique même si l’employé compte moins d’un an de service : 4 % du salaire gagné reste dû.'
+      ],
+      sumTitle: 'Résumé des vacances',
+      lawQcName: 'Québec · LNT', lawFedName: 'Fédéral · Code canadien du travail'
+    }
+  };
+
+  var state = { lang: 'en', law: 'qc', mode: 'annual' };
+  var $ = function (id) { return document.getElementById(id); };
+  var L = function () { return T[state.lang]; };
+  function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
+
+  // ---------- Dates (UTC, no time-zone drift) ----------
+  function parse(v) { if (!v) return null; var p = v.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function addDays(d, n) { return new Date(d.getTime() + n * 86400000); }
+  function addYears(d, n) {
+    var r = new Date(Date.UTC(d.getUTCFullYear() + n, d.getUTCMonth(), d.getUTCDate()));
+    if (r.getUTCMonth() !== d.getUTCMonth()) r = new Date(Date.UTC(d.getUTCFullYear() + n, d.getUTCMonth() + 1, 0)); // Feb 29
+    return r;
+  }
+  // Full months of service from start through end (inclusive).
+  function fullMonths(start, endIncl) {
+    var e = addDays(endIncl, 1);
+    var m = (e.getUTCFullYear() - start.getUTCFullYear()) * 12 + (e.getUTCMonth() - start.getUTCMonth());
+    if (e.getUTCDate() < start.getUTCDate()) m--;
+    return Math.max(0, m);
+  }
+  function fdate(d) {
+    var s = d.toLocaleDateString(state.lang === 'fr' ? 'fr-CA' : 'en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    return state.lang === 'fr' ? s.replace(/^1 /, '1er ') : s;
+  }
+  function money(n) {
+    return new Intl.NumberFormat(state.lang === 'fr' ? 'fr-CA' : 'en-CA', { style: 'currency', currency: 'CAD' }).format(n);
+  }
+  function pct(p) { return state.lang === 'fr' ? (p + ' %') : (p + '%'); }
+  function num(id) { var v = parseFloat($(id).value); return isNaN(v) || v < 0 ? null : v; }
+
+  // ---------- Rules ----------
+  // Returns { weeks, days (Québec < 1 yr only), pct, tier, none }
+  function rule(law, months, dpw) {
+    var y = Math.floor(months / 12);
+    if (law === 'qc') {
+      if (y < 1) return { days: Math.min(months, 2 * dpw), pct: 4, tier: 0 };
+      if (y < 3) return { weeks: 2, pct: 4, tier: 1 };
+      return { weeks: 3, pct: 6, tier: 2 };
+    }
+    if (y < 1) return { none: true, pct: 4, tier: 0 };
+    if (y < 5) return { weeks: 2, pct: 4, tier: 1 };
+    if (y < 10) return { weeks: 3, pct: 6, tier: 2 };
+    return { weeks: 4, pct: 8, tier: 3 };
+  }
+  function applyPolicy(r) {
+    var pw = parseInt($('policyWeeks').value, 10) || 0;
+    var statWeeks = r.weeks || 0;
+    if (!pw) return { r: r, policy: null };
+    if (pw > statWeeks) {
+      return { r: { weeks: pw, pct: Math.max(r.pct, pw * 2), tier: r.tier }, policy: { applied: true, w: pw, stat: r } };
+    }
+    return { r: r, policy: { applied: false, w: pw } };
+  }
+  function timeLabel(r) {
+    if (r.none) return L().notYet;
+    if (r.days !== undefined) return L().days(r.days);
+    return L().weeks(r.weeks);
+  }
+
+  // Default year end: Québec = most recent April 30; federal = day before most recent hire anniversary.
+  function defaultYearEnd() {
+    var today = new Date(); today = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+    var hire = parse($('hire').value);
+    if (state.law === 'qc') {
+      var y = today.getUTCFullYear();
+      var apr = new Date(Date.UTC(y, 3, 30));
+      if (apr >= today) apr = new Date(Date.UTC(y - 1, 3, 30));
+      // New hire after that date: use the first April 30 after the hire date.
+      while (hire && hire > apr) apr = new Date(Date.UTC(apr.getUTCFullYear() + 1, 3, 30));
+      return apr;
+    }
+    if (!hire) return null;
+    var n = today.getUTCFullYear() - hire.getUTCFullYear();
+    var ann = addYears(hire, n);
+    if (ann > today) ann = addYears(hire, n - 1);
+    var end = addDays(ann, -1);
+    if (end < hire) end = addDays(addYears(hire, 1), -1);
+    return end;
+  }
+  var yearEndTouched = false;
+  function syncYearEnd() {
+    if (yearEndTouched) return;
+    var d = defaultYearEnd();
+    if (d) $('yearEnd').value = iso(d);
+  }
+
+  // ---------- Render ----------
+  function row(l, r, cls) { return '<div class="row' + (cls ? ' ' + cls : '') + '"><span class="l">' + l + '</span><span class="r">' + r + '</span></div>'; }
+  function stat(k, v, s, main, compact) { return '<div class="stat' + (main ? ' main' : '') + (compact ? ' compact' : '') + '"><div class="k">' + k + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>'; }
+
+  function tiersTable(cur) {
+    var t = L(), rows = state.law === 'qc' ? t.tiersQc : t.tiersFed;
+    var h = '<table class="tiers"><thead><tr><th>' + t.thService + '</th><th>' + t.thVacation + '</th><th>' + t.thPay + '</th></tr></thead><tbody>';
+    rows.forEach(function (r, i) { h += '<tr' + (i === cur ? ' class="current"' : '') + '><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; });
+    return h + '</tbody></table>';
+  }
+
+  // Next statutory step after the given year end (same month/day each year).
+  function nextStep(hire, yearEnd, cur) {
+    var dpw = +$('dpw').value;
+    for (var i = 1; i <= 12; i++) {
+      var e = addYears(yearEnd, i);
+      var r = rule(state.law, fullMonths(hire, e), dpw);
+      if (r.tier > cur.tier) return { d: e, r: r };
+    }
+    return null;
+  }
+
+  var summary = '';
+
+  function render() {
+    var t = L(), out = $('out');
+    var hire = parse($('hire').value), yearEnd = parse($('yearEnd').value), dpw = +$('dpw').value;
+    var qc = state.law === 'qc';
+    $('badge').textContent = qc ? t.lawQcName : t.lawFedName;
+
+    // Labels that depend on law/mode
+    $('yearEndLabel').textContent = state.mode === 'term' ? (qc ? t.yearEndQcTerm : t.yearEndFedTerm) : (qc ? t.yearEndQc : t.yearEndFed);
+    $('yearEndHint').textContent = qc ? t.yearEndHintQc : t.yearEndHintFed;
+    $('wagesLabel').textContent = t.wagesLabel;
+    $('wagesCurLabel').textContent = fmt(t.wagesCur, { d: yearEnd ? fdate(addDays(yearEnd, 1)) : '…' });
+    $('annualFields').hidden = state.mode !== 'annual';
+    $('termFields').hidden = state.mode !== 'term';
+    $('prevWagesField').hidden = !$('prevOwed').checked;
+
+    if (!hire || !yearEnd) { out.innerHTML = '<div class="empty"><span class="ico">🏖️</span>' + t.empty + '</div>'; summary = ''; return; }
+
+    var html = '', notes = [], lines = [];
+    var source = qc ? t.sourceQc : t.sourceFed;
+    var lawName = qc ? t.lawQcName : t.lawFedName;
+    lines.push(t.sumTitle + ' (' + lawName + ')');
+
+    if (state.mode === 'annual') {
+      if (hire > yearEnd) { out.innerHTML = '<div class="alert">' + t.errHireAfter + '</div>'; summary = ''; return; }
+      var months = fullMonths(hire, yearEnd);
+      var base = rule(state.law, months, dpw);
+      var ap = applyPolicy(base), r = ap.r;
+      var wages = num('wages');
+      var start = addDays(addYears(yearEnd, -1), 1);
+      var pay = wages !== null ? wages * r.pct / 100 : null;
+      var weeksForRate = r.weeks || (r.days ? r.days / dpw : 0);
+
+      var timeSub = r.days !== undefined ? fmt(t.daysSub, { m: months }) : (r.none ? t.notYetSub : '');
+      html += '<div class="stats">' +
+        stat(t.kTime, timeLabel(r), timeSub) +
+        stat(t.kPct, pct(r.pct), t.ofWages) +
+        stat(t.kPay, pay !== null ? money(pay) : '—', pay !== null && weeksForRate ? fmt(t.perWeek, { a: money(pay / weeksForRate) }) : t.enterWages, true) +
+        '</div>';
+
+      var deadline = qc ? addYears(yearEnd, 1) : new Date(Date.UTC(yearEnd.getUTCFullYear(), yearEnd.getUTCMonth() + 10, yearEnd.getUTCDate()));
+      html += '<div><div class="section-title">' + t.breakdown + '</div><div class="rows">' +
+        row(t.period, fmt(t.periodRange, { a: fdate(start < hire ? hire : start), b: fdate(yearEnd) })) +
+        row(fmt(t.serviceAt, { d: fdate(yearEnd) }), t.yrsMos(Math.floor(months / 12), months % 12)) +
+        (r.none ? '' : row(qc ? t.takeBy : t.grantBy, fdate(deadline))) +
+        '</div></div>';
+
+      lines.push(t.period + ': ' + fmt(t.periodRange, { a: fdate(start < hire ? hire : start), b: fdate(yearEnd) }));
+      lines.push(t.service + ': ' + t.yrsMos(Math.floor(months / 12), months % 12));
+      lines.push(t.kTime + ': ' + timeLabel(r));
+      lines.push(t.kPct + ': ' + pct(r.pct));
+      if (pay !== null) lines.push(t.kPay + ': ' + money(pay) + ' (' + money(wages) + ' × ' + pct(r.pct) + ')');
+
+      if (ap.policy) notes.push(ap.policy.applied
+        ? fmt(t.policyApplied, { w: t.weeks(ap.policy.w), m: timeLabel(ap.policy.stat), p: pct(r.pct) })
+        : fmt(t.policyNoEffect, { w: t.weeks(ap.policy.w) }));
+      var nx = nextStep(hire, yearEnd, base);
+      if (nx) notes.push(fmt(t.next, { x: timeLabel(nx.r) + ' · ' + pct(nx.r.pct), d: fdate(nx.d) }));
+      notes = notes.concat(qc ? t.nQc : t.nFed);
+      html += '<div><div class="section-title">' + t.tiersTitle + '</div>' + tiersTable(base.tier) + '</div>';
+    } else {
+      var term = parse($('termDate').value);
+      if (!term) { out.innerHTML = '<div class="empty"><span class="ico">📅</span>' + t.termDate + ' →</div>'; summary = ''; return; }
+      // Employee leaving during their first, unfinished year: the current period starts at the hire date.
+      var firstYear = hire > addYears(yearEnd, -1);
+      if (term <= yearEnd && firstYear) yearEnd = addDays(hire, -1);
+      $('wagesCurLabel').textContent = fmt(t.wagesCur, { d: fdate(addDays(yearEnd, 1) < hire ? hire : addDays(yearEnd, 1)) });
+      if (term <= yearEnd) { out.innerHTML = '<div class="alert">' + t.errTermBefore + '</div>'; summary = ''; return; }
+      if (term > addYears(yearEnd, 1)) { out.innerHTML = '<div class="alert">' + t.errTermGap + '</div>'; summary = ''; return; }
+      if (hire > term) { out.innerHTML = '<div class="alert">' + t.errHireAfter + '</div>'; summary = ''; return; }
+
+      var mT = fullMonths(hire, term);
+      var rT = applyPolicy(rule(state.law, mT, dpw)).r;
+      var curW = num('wagesCur') || 0;
+      var curPay = curW * rT.pct / 100;
+      var prevPay = 0, rP = null, prevW = 0;
+      var hasPrev = $('prevOwed').checked && hire <= yearEnd;
+      if (hasPrev) {
+        rP = applyPolicy(rule(state.law, fullMonths(hire, yearEnd), dpw)).r;
+        prevW = num('wagesPrev') || 0;
+        prevPay = prevW * rP.pct / 100;
+      }
+      var paid = num('paidAlready') || 0;
+      var total = Math.max(0, curPay + prevPay - paid);
+      var curStart = addDays(yearEnd, 1);
+
+      html += '<div class="stats">' +
+        stat(fmt(t.serviceAt, { d: fdate(term) }), t.yrsMos(Math.floor(mT / 12), mT % 12), '', false, true) +
+        stat(t.kPct, pct(rT.pct), t.ofWages) +
+        stat(t.kOwed, money(total), qc ? '' : (state.lang === 'fr' ? 'À verser dans les 30 jours' : 'Payable within 30 days'), true) +
+        '</div>';
+
+      html += '<div><div class="section-title">' + t.breakdown + '</div><div class="rows">' +
+        row(fmt(t.curYear, { w: money(curW), p: pct(rT.pct) }) + '<br><span class="hint">' + fmt(t.periodRange, { a: fdate(curStart < hire ? hire : curStart), b: fdate(term) }) + '</span>', money(curPay)) +
+        (hasPrev ? row(fmt(t.prevYear, { w: money(prevW), p: pct(rP.pct) }), money(prevPay)) : '') +
+        (paid ? row(t.lessPaid, '− ' + money(paid)) : '') +
+        row(t.kOwed, money(total), 'total') +
+        '</div></div>';
+
+      lines.push(fmt(t.serviceAt, { d: fdate(term) }) + ': ' + t.yrsMos(Math.floor(mT / 12), mT % 12));
+      lines.push(fmt(t.curYear, { w: money(curW), p: pct(rT.pct) }) + ' = ' + money(curPay));
+      if (hasPrev) lines.push(fmt(t.prevYear, { w: money(prevW), p: pct(rP.pct) }) + ' = ' + money(prevPay));
+      if (paid) lines.push(t.lessPaid + ': − ' + money(paid));
+      lines.push(t.kOwed + ': ' + money(total));
+
+      notes = notes.concat(qc ? t.nQcTerm : t.nFedTerm);
+      html += '<div><div class="section-title">' + t.tiersTitle + '</div>' + tiersTable(rule(state.law, mT, dpw).tier) + '</div>';
+    }
+
+    html += '<div><div class="section-title">' + t.notesTitle + '</div><ul class="notes">' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="action-row"><button type="button" class="action-btn" id="copyBtn">' + t.copy + '</button><button type="button" class="action-btn" id="printBtn">' + t.print + '</button></div>';
+    html += '<div class="source">' + source + '<br><a href="' + (qc ? (state.lang === 'fr' ? 'https://www.cnesst.gouv.qc.ca/fr/conditions-travail/conges/vacances-annuelles' : 'https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/annual-vacation') : (state.lang === 'fr' ? 'https://laws-lois.justice.gc.ca/fra/lois/L-2/' : 'https://laws-lois.justice.gc.ca/eng/acts/L-2/')) + '" target="_blank" rel="noopener">' + (qc ? 'cnesst.gouv.qc.ca' : 'laws-lois.justice.gc.ca') + ' ↗</a></div>';
+
+    out.innerHTML = html;
+    lines.push('—');
+    lines.push(source);
+    summary = lines.join('\n');
+
+    $('copyBtn').onclick = function () {
+      var b = this;
+      var done = function () { b.textContent = t.copied; b.classList.add('done'); setTimeout(function () { b.textContent = t.copy; b.classList.remove('done'); }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(summary).then(done, fallback); else fallback();
+      function fallback() { var ta = document.createElement('textarea'); ta.value = summary; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); done(); }
+    };
+    $('printBtn').onclick = function () { window.print(); };
+  }
+
+  // ---------- i18n ----------
+  function applyLang() {
+    var t = L();
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { var v = t[el.getAttribute('data-i18n')]; if (typeof v === 'string') el.textContent = v; });
+    document.querySelectorAll('#policyWeeks option').forEach(function (o) { if (o.value !== '0') o.textContent = t.weeks(+o.value); });
+    document.querySelectorAll('.lang-toggle button').forEach(function (b) { b.classList.toggle('active', b.dataset.lang === state.lang); });
+    render();
+  }
+
+  // ---------- Wiring ----------
+  function seg(id, key, after) {
+    $(id).addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state[key] = b.dataset.val;
+      $(id).querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x === b); });
+      if (after) after();
+      render();
+    });
+  }
+  seg('lawSeg', 'law', function () { yearEndTouched = false; syncYearEnd(); });
+  seg('modeSeg', 'mode');
+  document.querySelectorAll('.lang-toggle button').forEach(function (b) {
+    b.addEventListener('click', function () { state.lang = b.dataset.lang; applyLang(); });
+  });
+  $('hire').addEventListener('input', function () { syncYearEnd(); render(); });
+  $('yearEnd').addEventListener('input', function () { yearEndTouched = !!this.value; render(); });
+  ['dpw', 'wages', 'termDate', 'wagesCur', 'wagesPrev', 'paidAlready', 'policyWeeks', 'prevOwed'].forEach(function (id) {
+    $(id).addEventListener('input', render); $(id).addEventListener('change', render);
+  });
+
+  syncYearEnd();
+  applyLang();
+})();
+</script>
+</body>
+</html>
