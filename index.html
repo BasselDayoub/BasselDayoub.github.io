@@ -1,168 +1,363 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bassel Dayoub – HR Business Partner &amp; HR Generalist | Montréal</title>
-<meta name="description" content="HR Business Partner and HR Generalist in Montréal with 8+ years across Canada and the Middle East. Employee relations, people operations, well-being, and free HR tools.">
-<meta property="og:title" content="Bassel Dayoub – HR Business Partner &amp; HR Generalist | Montréal">
-<meta property="og:description" content="HR Business Partner and HR Generalist in Montréal with 8+ years across Canada and the Middle East. Employee relations, people operations, well-being, and free HR tools.">
-<meta property="og:image" content="https://basseldayoub.github.io/assets/avatar.jpg">
-<meta property="og:url" content="https://basseldayoub.github.io/index.html">
-<link rel="canonical" href="https://basseldayoub.github.io/index.html">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Practice Room</title>
+<meta name="claude:search" content="An interview practice room for job candidates. Pick a question, start a timer, speak or type your answer, and get an AI score with feedback and an improved version of the answer. Re-record the same question to compare takes and track progress, then move on or add your own questions. Works like a rehearsal coach or mock interview trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
-<script src="assets/site.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm coach, clinical but warm; the candidate's words are the hero
+   IDEA: a rehearsal take sheet — every recording is a numbered take on the same line
+   PICTURE: the working recorder — question, big countdown ring, live transcript
+   COLOUR and TYPE: white, ink #14110f, ultramarine #1d2bd8; Spectral for questions, Inter for UI
+   LAYOUT: question list left, stage right; results as a side-by-side take comparison */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d5a66,#9c9aae);--line:light-dark(#e3e2ea,#262838);--soft:light-dark(#f4f4f8,#151726);--acc:light-dark(#1d2bd8,#7d87ff);--accs:light-dark(#e8eafd,#1b1f4a);--ok:light-dark(#127a4a,#4fd08f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.q{font-family:Spectral,Georgia,serif;font-weight:500;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html">Bassel Dayoub</a>
-    <button class="nav-toggle" aria-expanded="false" aria-label="Open menu">Menu</button>
-    <nav class="nav">
-        <a href="index.html" class="active">Home</a>
-        <a href="index.html#tools">Tools</a>
-        <a href="about.html">About &amp; Resume</a>
-        <a class="nav-cta" href="mailto:bassel.dayoub.ca@gmail.com">Contact</a>
-    </nav>
-  </div>
+<style>
+.top{padding:22px max(4vw,16px) 6px;max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,40px);line-height:1.05}
+.wrap{max-width:1300px;margin:auto;padding:12px max(4vw,16px) 48px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.side{order:2}}
+</style>
+<header class="top">
+  <h1>Interview practice room</h1>
+  <p class="mut small" id="saveNote" style="margin:0">Loading your practice history…</p>
 </header>
 
+<div class="wrap">
+<style>
+.side{display:flex;flex-direction:column;gap:12px}
+.side select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);width:100%}
+.ql{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:62vh;overflow:auto}
+.ql li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;padding:11px 8px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;line-height:1.35}
+.ql li button:hover{background:var(--soft)}.ql li button[aria-current=true]{background:var(--accs)}
+.ql li button:focus-visible{outline:3px solid var(--acc)}
+.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap;align-self:start}
+.chip.s{background:var(--accs);color:var(--acc)}
+.addf{display:none;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.addf.on{display:flex}
+.addf textarea,.addf input,.addf select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);font-size:16px}
+.addf label{font-size:13px;font-weight:600}
+</style>
+<aside class="side">
+  <select id="cat" aria-label="Filter by category"></select>
+  <ul class="ql" id="ql"></ul>
+  <button class="btn" id="addBtn">+ Add your own question</button>
+  <form class="addf" id="addf">
+    <label for="nq">Question</label>
+    <textarea id="nq" rows="3" required placeholder="e.g. Why do you want to work in our Calgary office?"></textarea>
+    <label for="nc">Category</label>
+    <select id="nc"></select>
+    <label for="nn">Your key points (optional — the AI will check you covered them)</label>
+    <textarea id="nn" rows="3"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="submit">Save question</button><button class="btn" type="button" id="addCancel">Cancel</button></div>
+  </form>
+  <p class="small mut" style="margin:0">Starter questions are samples for common Canadian interviews. Your own questions show “Mine”.</p>
+</aside>
+
 <main>
-  <div class="wrap">
-
-    <section class="hero">
-      <div class="avatar"><img src="assets/avatar.jpg" alt="Bassel Dayoub" width="128" height="128"></div>
-      <div>
-        <h1>Bassel Dayoub</h1>
-        <p class="subtitle">HR Business Partner · HR Generalist · Montréal / Laval, Canada</p>
-        <div class="badges">
-          <span class="badge">Employee Relations</span>
-          <span class="badge">People Operations</span>
-          <span class="badge">Workplace Well-Being</span>
-          <span class="badge">HR Tech &amp; Automation</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="prose">
-      <p class="lead">Great workplaces don't happen by accident; they're designed with intention. I'm an HR Generalist at a Montréal-based fintech, with 8+ years across Canada and the Middle East in employee relations, people operations, and well-being.</p>
-      <p>I've onboarded and relocated 50+ employees, run end-of-service settlements and offboarding through the full payroll cycle for several legal entities, and launched a well-being calendar now used across several companies. I also build practical tools, like the ones on this site, that make HR teams faster, more compliant, and more consistent.</p>
-      <div class="pull-quote">My niche is workplace well-being, because when people feel supported, trusted, and well, everything else in an organization works better.</div>
-      <p>I'm now bringing that experience to Canadian workplaces and am open to <strong>HR Generalist, People Operations, and HRBP roles</strong>.</p>
-    </section>
-
-    <section>
-      <p class="section-label">Selected results</p>
-      <div class="stats">
-        <div class="stat"><div class="num">50+</div><div class="what">employees onboarded and relocated across borders</div></div>
-        <div class="stat"><div class="num">8</div><div class="what">legal entities in 5 countries supported as sole HR owner</div></div>
-        <div class="stat"><div class="num">+10%</div><div class="what">engagement score in one year through targeted action plans</div></div>
-        <div class="stat"><div class="num">1,000+</div><div class="what">employee requests handled by the People Service Desk I built</div></div>
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">Credentials</p>
-      <div class="cta-row">
-        <span class="badge">MBA (WES-assessed Canadian equivalent)</span>
-        <span class="badge">aPHR, HRCI</span>
-        <span class="badge">English · Arabic · French (learning)</span>
-        <span class="badge">Eligible to work in Canada</span>
-      </div>
-    </section>
-
-    <section id="tools">
-      <p class="section-label">Tools for Canadian workplaces · Québec, Ontario &amp; federal</p>
-      <div class="grid grid-2">
-        <a class="card" href="vacation-pay.html">
-          <span class="icon">🏖️</span>
-          <h3>Vacation Pay &amp; Entitlement Calculator (Québec &amp; Federal)</h3>
-          <p>Vacation weeks and vacation pay by years of service under Québec law or the Canada Labour Code, in English or French.</p>
-          <span class="more">Open the tool →</span>
-        </a>
-        <a class="card" href="jd-checker.html">
-          <span class="icon">✅</span>
-          <h3>Job Posting Compliance Checker (Canada &amp; UAE)</h3>
-          <p>Score a job posting against Canadian and UAE hiring law, or build a compliant one from your company standard.</p>
-          <span class="more">Open the tool →</span>
-        </a>
-        <a class="card" href="interview-studio.html">
-          <span class="icon">🎙️</span>
-          <h3>Interview Question Studio</h3>
-          <p>Ready-made interview kits and scorecards for recruiters, hiring managers, peers and panels, plus a practice room for candidates.</p>
-          <span class="more">Open the tool →</span>
-        </a>
-        <a class="card" href="calendar.html">
-          <span class="icon">📅</span>
-          <h3>Engagement &amp; Culture Calendar</h3>
-          <p>Plan 2026–2027 engagement, well-being and internal comms with Global, Canada and UAE calendars.</p>
-          <span class="more">Open the tool →</span>
-        </a>
-        <a class="card" href="salary-letter.html">
-          <span class="icon">📝</span>
-          <h3>Salary Increase Letter Generator</h3>
-          <p>Formal letter or email for raises and promotions in seconds, with automatic % calculation. Annual or monthly pay, CAD by default.</p>
-          <span class="more">Open the tool →</span>
-        </a>
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">Tools from my time in the Gulf · UAE &amp; KSA employment law</p>
-      <div class="grid grid-2">
-        <a class="card" href="relocation-hub.html">
-          <span class="icon">✈️</span>
-          <h3>Relocation Hub</h3>
-          <p>Step-by-step roadmap that takes a new hire from signed offer to residency in the UAE or Saudi Arabia.</p>
-          <span class="more">Open the tool →</span>
-        </a>
-        <a class="card" href="final-payments.html">
-          <span class="icon">🧮</span>
-          <h3>Final Payments Calculator (UAE &amp; KSA)</h3>
-          <p>End-of-service benefits, final salary, and leave encashment, calculated for every separation scenario.</p>
-          <span class="more">Open the tool →</span>
-        </a>
-      </div>
-    </section>
-
-    <section>
-      <div class="note">
-        <span>💡</span>
-        <p><strong>All tools are free to use.</strong> Each one solves a real HR problem I faced in the field. The Canadian tools apply Québec, Ontario and federal rules checked in December 2026; the Gulf tools show the same skills applied to UAE and Saudi law: payroll accuracy, global mobility, and turning employment law into clear, repeatable processes.</p>
-      </div>
-    </section>
-
-    <section>
-      <div class="cta-row">
-        <a class="btn primary" href="about.html">View my experience</a>
-        <a class="btn" href="assets/Bassel_Dayoub_Resume.pdf" target="_blank" rel="noopener">Download resume ↗</a>
-        <a class="btn" href="mailto:bassel.dayoub.ca@gmail.com">Email me</a>
-        <a class="btn" href="https://www.linkedin.com/in/bassel-dayoub" target="_blank" rel="noopener">LinkedIn ↗</a>
-      </div>
-    </section>
-
+<style>
+.stage{border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px 32px}
+@media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.ring{order:-1;justify-self:center}}
+.qmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.q{font-size:clamp(24px,3vw,34px);line-height:1.15;text-wrap:balance;margin:8px 0 6px}
+.ring{position:relative;width:190px;height:190px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .t b{font:600 40px/1 Inter;font-variant-numeric:tabular-nums}
+.ring circle{fill:none;stroke-width:10}
+#arc{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.rec #arc{stroke:var(--bad)}
+.ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+#ans{grid-column:1/-1;width:100%;min-height:170px;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:16px;line-height:1.6;background:var(--soft);resize:vertical}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+</style>
+<section class="stage" id="stage">
+  <div>
+    <div class="qmeta"><span id="qpos"></span><span class="chip s" id="qcat"></span><span id="qbest"></span></div>
+    <h2 class="q" id="qtext"></h2>
+    <p class="small mut" id="qtip" style="margin:0"></p>
   </div>
+  <div class="ring" id="ring" aria-live="polite">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke="var(--line)"/><circle id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+    <div class="t"><b id="clock">2:00</b><span class="small mut" id="clockLbl">ready</span></div>
+  </div>
+  <div class="ctl">
+    <label class="small mut" for="dur">Time</label>
+    <select id="dur"><option value="60">1 min</option><option value="90">1.5 min</option><option value="120" selected>2 min</option><option value="180">3 min</option></select>
+    <button class="btn pri" id="recBtn">● Start recording</button>
+    <button class="btn" id="rateBtn" disabled>Rate my answer</button>
+    <button class="btn" id="clrBtn">Clear</button>
+    <span class="small mut" id="micNote"></span>
+  </div>
+  <textarea id="ans" aria-label="Your answer" placeholder="Press Start recording and speak — your words appear here. You can also type or fix the text before rating."></textarea>
+</section>
+<div class="nav"><button class="btn" id="prevBtn">← Previous question</button><button class="btn" id="nextBtn">Next question →</button></div>
+
+<style>
+.res{margin-top:28px;display:none}.res.on{display:block}
+.score{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;align-items:center;padding:22px;border-radius:16px;background:var(--accs)}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}}
+.big{font:600 clamp(56px,8vw,76px)/1 Inter;color:var(--acc);font-variant-numeric:tabular-nums}
+.big small{font-size:22px;color:var(--mut)}
+.delta{font-weight:600;font-size:14px}.up{color:var(--ok)}.down{color:var(--bad)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+@media(max-width:600px){.bar{grid-template-columns:110px minmax(0,1fr) 30px}}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--bg);overflow:hidden}
+.bar i em{display:block;height:100%;background:var(--acc);border-radius:5px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.takes{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px;align-items:center}
+.takes button{min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer;font-size:14px}
+.takes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:20px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.card.new{border-color:var(--acc);border-width:2px}
+.txt{white-space:pre-wrap;line-height:1.65}
+.fb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:700px){.fb{grid-template-columns:minmax(0,1fr)}}
+.fb ul{margin:6px 0 0;padding-left:20px}.fb li{margin-bottom:6px}
+.again{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.busy{padding:22px;border-radius:14px;background:var(--soft);margin-top:28px;display:none}.busy.on{display:block}
+.err{color:var(--bad)}
+</style>
+<div class="busy" id="busy" aria-live="polite">Your coach is reading the answer…</div>
+<section class="res" id="res" aria-live="polite">
+  <div class="score">
+    <div><div class="big" id="sc">0<small>/10</small></div><div class="delta" id="delta"></div><div class="small mut" id="verdict"></div></div>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="takes" id="takes"></div>
+  <div class="cmp" id="cmp"></div>
+  <div class="fb">
+    <div class="card"><h3>What worked</h3><ul id="good"></ul></div>
+    <div class="card"><h3>Fix next take</h3><ul id="fix"></ul></div>
+  </div>
+  <div class="card" id="progCard" style="margin-top:18px;display:none"><h3>Since your last take</h3><p class="txt" id="prog" style="margin:0"></p></div>
+  <div class="again">
+    <button class="btn pri" id="againBtn">● Record this question again</button>
+    <button class="btn" id="next2Btn">Next question →</button>
+  </div>
+</section>
 </main>
+</div>
 
-<footer class="site-footer" id="contact">
-  <div class="wrap">
-    <div>
-      <h2>Let's talk</h2>
-      <p>Open to HR Generalist, People Operations, and HRBP roles in Montréal and across Canada.</p>
-      <p class="copyright">© <span id="year">2026</span> Bassel Dayoub · Montréal / Laval, Québec</p>
-    </div>
-    <div class="footer-links">
-      <a href="mailto:bassel.dayoub.ca@gmail.com">bassel.dayoub.ca@gmail.com</a>
-      <a href="https://www.linkedin.com/in/bassel-dayoub" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a href="assets/Bassel_Dayoub_Resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a>
-    </div>
-  </div>
-</footer>
+<script>
+{
+const CATS=['Behavioural','Situational','About you','Culture & values','Role & motivation','Canada-specific'];
+const BANK=[
+['b1','Behavioural','Tell me about a time you had a conflict with a coworker. How did you handle it?','Use STAR: Situation, Task, Action, Result.'],
+['b2','Behavioural','Describe a time you missed a deadline or made a mistake. What did you do?','Own it, show the fix and what you learned.'],
+['b3','Behavioural','Give an example of a goal you set and how you achieved it.','Name a measurable result.'],
+['b4','Behavioural','Tell me about a time you had to learn something new quickly.','Show your learning method, not just the outcome.'],
+['b5','Behavioural','Describe a time you went above and beyond for a customer.','Customer impact first, then what you did.'],
+['s1','Situational','Your manager gives you two urgent tasks with the same deadline. What do you do?','Show how you prioritise and communicate.'],
+['s2','Situational','A teammate is not doing their share on a project. How would you handle it?','Direct, respectful, solution-focused.'],
+['s3','Situational','You notice a process that wastes time. What would you do in your first month?','Observe, propose, measure.'],
+['a1','About you','Tell me about yourself.','Present → past → why this role. Under 90 seconds.'],
+['a2','About you','What is your greatest strength, and one area you are working on?','Pair a real weakness with a real action.'],
+['a3','About you','Where do you see yourself in three to five years?','Link growth to this role.'],
+['c1','Culture & values','Describe the work environment where you do your best work.','Be honest and connect it to the team.'],
+['c2','Culture & values','Tell me about a time you had to adapt to a big change at work.','Show attitude as well as action.'],
+['c3','Culture & values','How do you give and receive feedback?','Give an example of each.'],
+['r1','Role & motivation','Why do you want this job, and why our company?','Use specifics from the posting and the company.'],
+['r2','Role & motivation','What are your salary expectations?','Give a researched range; Ontario postings must show pay ranges from 2026.'],
+['k1','Canada-specific','How have your international experience and skills prepared you for this role in Canada?','Translate results into the employer’s terms — no apology needed.'],
+['k2','Canada-specific','Tell me about working in a diverse, multicultural team.','Concrete example, what you learned, how you included others.']
+].map(([id,cat,q,tip])=>({id,cat,q,tip}));
 
+const CL=(window.claude&&window.claude.use)?window.claude:{use:async()=>null};
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={custom:[],best:{}};let takes={};let cur=0,filter='All',viewTake=-1;
+let db=null,uid=null,store='local';
+
+const all=()=>[...BANK,...S.custom];
+const list=()=>all().filter(q=>filter==='All'||q.cat===filter);
+const curQ=()=>list()[cur]||all()[0];
+
+/* ---------- storage ---------- */
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+async function dget(path){const r=await db.doc(path).get();return r&&typeof r.data==='function'?r.data():r}
+async function saveMain(){if(store==='db'){try{await db.doc(`data/users/${uid}/main`).set(S)}catch(e){note('Could not save — check your connection.')}}else lsSet('ipr-main',S)}
+async function saveTakes(id){const v={takes:takes[id]||[]};if(store==='db'){try{await db.doc(`data/users/${uid}/t_${id}`).set(v)}catch(e){note('Could not save this take.')}}else lsSet('ipr-t-'+id,v)}
+async function loadTakes(id){if(takes[id])return;let v=null;try{v=store==='db'?await dget(`data/users/${uid}/t_${id}`):lsGet('ipr-t-'+id)}catch(e){}takes[id]=(v&&v.takes)||[]}
+function note(t){$('saveNote').textContent=t}
+
+async function init(){
+  const m=lsGet('ipr-main');if(m)S=Object.assign({custom:[],best:{}},m);
+  render();
+  const timer=setTimeout(()=>note('Saving in this browser only.'),10000);
+  try{
+    const [d,u]=await Promise.all([CL.use('db'),CL.use('user')]);
+    if(d&&u){const id=await u.id();if(id){db=d;uid=id;store='db';const v=await dget(`data/users/${uid}/main`);if(v)S=Object.assign({custom:[],best:{}},v);takes={};}}
+  }catch(e){}
+  clearTimeout(timer);
+  note(store==='db'?'Your takes are saved privately to your account.':'Saving in this browser only.');
+  render();
+}
+
+/* ---------- list + question ---------- */
+function fillCats(){
+  $('cat').innerHTML=['All',...CATS].map(c=>`<option>${esc(c)}</option>`).join('');
+  $('nc').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+}
+function render(){
+  const L=list();if(cur>=L.length)cur=0;
+  $('ql').innerHTML=L.map((q,i)=>{const b=S.best[q.id];return `<li><button data-i="${i}" aria-current="${i===cur}"><span>${esc(q.q)}${q.mine?' <span class="chip">Mine</span>':''}</span>${b!=null?`<span class="chip s">${esc(b)}/10</span>`:'<span></span>'}</button></li>`}).join('');
+  const q=curQ();
+  $('qpos').textContent=`Question ${cur+1} of ${L.length}`;
+  $('qcat').textContent=q.cat;
+  $('qtext').textContent=q.q;
+  $('qtip').textContent=q.tip||(q.notes?'Your key points: '+q.notes:'');
+  const b=S.best[q.id];$('qbest').textContent=b!=null?`Best so far ${b}/10`:'';
+}
+async function openQ(i){
+  if(rec)await stopRec();
+  cur=i;viewTake=-1;$('ans').value='';committed='';updRate();resetClock();render();
+  const q=curQ();await loadTakes(q.id);showResults();
+  $('stage').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('ql').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)openQ(+b.dataset.i)});
+$('cat').addEventListener('change',e=>{filter=e.target.value;openQ(0)});
+$('prevBtn').onclick=()=>openQ((cur-1+list().length)%list().length);
+const nxt=()=>openQ((cur+1)%list().length);
+$('nextBtn').onclick=nxt;$('next2Btn').onclick=nxt;
+
+$('addBtn').onclick=()=>{$('addf').classList.add('on');$('nq').focus()};
+$('addCancel').onclick=()=>$('addf').classList.remove('on');
+$('addf').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('nq').value.trim();if(!t)return;
+  const q={id:'m'+Date.now().toString(36),cat:$('nc').value,q:t,notes:$('nn').value.trim(),mine:true};
+  S.custom.push(q);$('nq').value='';$('nn').value='';$('addf').classList.remove('on');
+  filter='All';$('cat').value='All';await saveMain();openQ(list().findIndex(x=>x.id===q.id));
+});
+
+/* ---------- timer + dictation ---------- */
+let dict=null,rec=false,left=120,total=120,tick=null,started=0,committed='';
+const C=326.7;
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function resetClock(){total=left=+$('dur').value;$('clock').textContent=fmt(left);$('clockLbl').textContent='ready';$('arc').style.strokeDashoffset=0;$('ring').classList.remove('rec')}
+$('dur').onchange=()=>{if(!rec)resetClock()};
+function updRate(){$('rateBtn').disabled=rec||$('ans').value.trim().split(/\s+/).length<8}
+$('ans').addEventListener('input',()=>{if(!rec)committed=$('ans').value;updRate()});
+
+CL.use('dictation').then(d=>{dict=d;if(!d){$('micNote').textContent='Voice input isn’t available here — type your answer; the timer still runs.';return}
+  d.onPartial(({text})=>{if(rec)$('ans').value=(committed+' '+text).trim()});
+  d.onFinal(({text})=>{committed=(committed+' '+text).trim();$('ans').value=committed;updRate()});
+  d.onState(({state})=>{if(state==='idle'&&rec)stopRec()});
+}).catch(()=>{});
+
+$('recBtn').onclick=()=>{
+  if(rec){stopRec();return}
+  if(dict){dict.start().catch(err=>{const c=err&&(err.code||err.message);$('micNote').textContent=c==='not_granted'?'Microphone not allowed — type your answer instead.':'Voice didn’t start — try again or type.';if(c==='not_granted')dict=null})}
+  committed=$('ans').value.trim();rec=true;resetClock();started=Date.now();
+  $('ring').classList.add('rec');$('clockLbl').innerHTML='<span class="dot"></span>recording';
+  $('recBtn').textContent='■ Stop';updRate();
+  tick=setInterval(()=>{left=total-(Date.now()-started)/1000;$('clock').textContent=fmt(left);$('arc').style.strokeDashoffset=C*(1-left/total);if(left<=0)stopRec(true)},250);
+};
+let usedSec=0;
+async function stopRec(timeUp){
+  if(!rec)return;rec=false;clearInterval(tick);usedSec=Math.min(total,Math.round((Date.now()-started)/1000));
+  if(dict){try{await dict.stop()}catch(e){}}
+  $('ans').value=committed||$('ans').value;
+  $('ring').classList.remove('rec');$('clockLbl').textContent=timeUp?'time’s up':`used ${fmt(usedSec)}`;
+  $('recBtn').textContent='● Start recording';updRate();
+}
+$('clrBtn').onclick=()=>{if(rec)return;$('ans').value='';committed='';usedSec=0;updRate();resetClock()};
+
+/* ---------- AI rating ---------- */
+const CRIT=[['structure','Structure (STAR)'],['relevance','Answers the question'],['evidence','Specific examples'],['impact','Results & impact'],['delivery','Clear & concise']];
+$('rateBtn').onclick=async()=>{
+  const q=curQ(),a=$('ans').value.trim();if(!a)return;
+  await loadTakes(q.id);const prev=takes[q.id].at(-1);
+  $('busy').classList.add('on');$('busy').textContent='Your coach is reading the answer…';$('rateBtn').disabled=true;
+  try{
+    const sample=await CL.use('sample');if(!sample)throw{message:'AI rating isn’t available in this view.'};
+    const prompt=`You are an expert interview coach for the Canadian job market. Rate a candidate's spoken interview answer (it came from speech-to-text, so ignore small transcription errors and filler words).
+
+Question (${q.cat}): ${q.q}
+${q.notes?'Points the candidate wanted to cover: '+q.notes+'\n':''}Time limit: ${total}s. Time used: ${usedSec||'unknown'}s.
+
+Candidate answer:
+"""${a}"""
+${prev?`\nTheir previous take scored ${prev.r.score}/10:\n"""${prev.a}"""\n`:''}
+Return JSON only, with these keys:
+score: integer 1-10 overall;
+criteria: object with integer 1-5 for structure, relevance, evidence, impact, delivery;
+verdict: one short sentence;
+strengths: 2-3 short strings;
+improve: 2-3 short, concrete strings for the next take;
+improved: a stronger version of THIS answer in first person, spoken style, fitting the time limit, keeping the candidate's own facts and story. Never invent numbers, employers or facts; where a detail would help, write a placeholder like [number] or [project name];
+progress: ${prev?'2-3 sentences comparing this take with the previous one: what got better, what got worse.':'null'}
+If the answer mentions personal details a Canadian employer may not ask about (age, family status, religion, health), add a gentle note to improve.`;
+    const r=await sample.json(prompt,{modelTier:'default'});
+    if(!r||typeof r.score!=='number')throw{message:'The coach returned an unexpected answer — try again.'};
+    const t={a,r,sec:usedSec,at:new Date().toLocaleString()};
+    takes[q.id].push(t);
+    if(S.best[q.id]==null||r.score>S.best[q.id])S.best[q.id]=r.score;
+    viewTake=-1;await saveTakes(q.id);await saveMain();
+    $('busy').classList.remove('on');render();showResults();
+    $('res').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    const c=e&&e.code;
+    $('busy').innerHTML='<span class="err"></span>';$('busy').firstChild.textContent=c==='rate_limited'?'Too many ratings just now — wait a minute and try again.':c==='not_granted'?'AI rating was not allowed, so answers can’t be scored here.':(e&&e.message)||'Something went wrong — try again.';
+    updRate();
+  }
+};
+
+/* ---------- results ---------- */
+function showResults(){
+  const q=curQ(),T=takes[q.id]||[];
+  if(!T.length){$('res').classList.remove('on');return}
+  const i=viewTake<0?T.length-1:viewTake,t=T[i],p=T[i-1],r=t.r;
+  $('res').classList.add('on');
+  $('sc').innerHTML=`${esc(r.score)}<small>/10</small>`;
+  const d=p?r.score-p.r.score:null;
+  $('delta').className='delta '+(d>0?'up':d<0?'down':'');
+  $('delta').textContent=d==null?'First take':d===0?'Same as last take':(d>0?'▲ +':'▼ ')+d+' vs take '+i;
+  $('verdict').textContent=r.verdict||'';
+  $('bars').innerHTML=CRIT.map(([k,l])=>{const v=Math.max(0,Math.min(5,+(r.criteria||{})[k]||0));const pv=p?+(p.r.criteria||{})[k]||0:null;return `<div class="bar"><span>${esc(l)}</span><i><em style="width:${v*20}%"></em></i><span>${v}${pv!=null&&pv!==v?`<sup class="${v>pv?'up':'down'}">${v>pv?'↑':'↓'}</sup>`:''}</span></div>`}).join('');
+  $('takes').innerHTML='<span class="small mut">Takes:</span>'+T.map((x,j)=>`<button data-t="${j}" aria-pressed="${j===i}">Take ${j+1} · ${esc(x.r.score)}/10</button>`).join('');
+  const cards=[];
+  if(p)cards.push(card(`Take ${i} · before`,p.a,`${p.r.score}/10`,''));
+  cards.push(card(`Take ${i+1} · your answer`,t.a,`${r.score}/10${t.sec?' · '+fmt(t.sec):''}`,p?'new':''));
+  cards.push(card('Improved answer',r.improved,'Coach version','',true));
+  $('cmp').innerHTML=cards.join('');
+  $('cmp').style.gridTemplateColumns=cards.length===3?'repeat(auto-fit,minmax(260px,1fr))':'';
+  $('good').innerHTML=(r.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  $('fix').innerHTML=(r.improve||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  $('progCard').style.display=r.progress?'block':'none';$('prog').textContent=r.progress||'';
+}
+function card(h,txt,meta,cls,copy){return `<div class="card ${cls}"><h3><span>${esc(h)}</span><span class="small mut" style="font-family:Inter">${esc(meta)}</span></h3><p class="txt" style="margin:0">${esc(txt)}</p>${copy?'<button class="btn" data-copy style="margin-top:12px">Copy</button>':''}</div>`}
+$('takes').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){viewTake=+b.dataset.t;showResults()}});
+$('cmp').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const q=curQ(),T=takes[q.id],t=T[viewTake<0?T.length-1:viewTake];navigator.clipboard.writeText(t.r.improved||'').then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')});
+$('againBtn').onclick=()=>{$('ans').value='';committed='';usedSec=0;updRate();resetClock();$('stage').scrollIntoView({behavior:'smooth'});$('recBtn').focus()};
+
+fillCats();init().then(()=>loadTakes(curQ().id)).then(showResults);
+}
+</script>
 </body>
 </html>
