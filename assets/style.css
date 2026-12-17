@@ -189,3 +189,47 @@ a.card:hover { border-color: var(--green-line); box-shadow: 0 4px 16px rgba(26,1
 
 /* Tools get more width than the text column so their own layouts have room */
 .tool-wide { width: min(1400px, calc(100vw - 2.4rem)); position: relative; left: 50%; transform: translateX(-50%); }
+
+/* Case studies */
+/* Stat links in "Selected results" */
+a.stat-link { display: block; text-decoration: none; color: inherit; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+a.stat-link:hover { border-color: var(--green-line); box-shadow: 0 4px 16px rgba(26,158,114,0.09); transform: translateY(-1px); }
+a.stat-link:hover .what { color: var(--green-ink); }
+.stat-arrow { color: var(--green-ink); font-weight: 500; transition: margin-left 0.2s; }
+a.stat-link:hover .stat-arrow { margin-left: 3px; }
+
+/* Home page cards: same height, "Read more" lined up at the bottom */
+.case-card { display: flex; flex-direction: column; align-items: flex-start; }
+.case-card .tag { margin-bottom: 0.8rem; }
+.case-card p { margin-bottom: 12px; }
+.case-card .more { margin-top: auto; padding-top: 12px; }
+
+/* Case study pages */
+.case-study section + section { margin-top: 2.4rem; }
+.case-study .badges { margin-top: 1.2rem; }
+.case-study ul { padding-left: 1.1rem; }
+.case-study li { font-size: 15.5px; color: var(--text); font-weight: 300; line-height: 1.75; margin-bottom: 6px; }
+.case-study .tools-used { font-size: 14px; color: var(--muted); padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.case-study .case-nav { margin-top: 1.4rem; }
+
+/* CSS-only flow diagram */
+.flow { list-style: none; display: flex; align-items: stretch; gap: 30px; margin-top: 1.6rem; padding-left: 0; }
+.case-study .flow li {
+  position: relative; flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--green-soft); border: 1px solid var(--green-line); border-radius: 12px; padding: 0.9rem 0.8rem;
+  font-size: 13.5px; font-weight: 500; color: var(--green-ink); line-height: 1.45;
+}
+.flow li + li::before {
+  content: '→'; content: '→' / ''; position: absolute; left: -24px; top: 50%; transform: translateY(-50%);
+  font-size: 18px; color: var(--green); font-weight: 400;
+}
+
+/* CSS-only coverage group */
+.coverage { margin-top: 1.6rem; background: var(--panel); border-radius: 12px; padding: 1.1rem 1.3rem 1.2rem; }
+.coverage .coverage-title { font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green-ink); }
+.case-study .coverage .badges { margin-top: 0.7rem; }
+
+@media (max-width: 640px) {
+  .flow { flex-direction: column; gap: 28px; }
+  .flow li + li::before { content: '↓'; content: '↓' / ''; left: 50%; top: -25px; transform: translateX(-50%); }
+}
