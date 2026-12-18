@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Interview Practice Room</title>
-<meta name="claude:search" content="An interview practice room for job candidates. Pick a question, start a timer, speak or type your answer, and get an AI score with feedback and an improved version of the answer. Re-record the same question to compare takes and track progress, then move on or add your own questions. Works like a rehearsal coach or mock interview trainer.">
+<meta name="claude:search" content="An interview practice room for job candidates. Pick a question, start a timer, type or speak your answer, and get a score with feedback: a quick rule-based check in the browser, or AI feedback and an improved version when opened in Claude. Re-take the same question to compare takes and track progress, or add your own questions. Works like a rehearsal coach or mock interview trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 @media print{.privacy-note{display:none!important}}
 .pn-foot{max-width:1300px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13px}
 .pn-foot a{color:inherit}
-.side .privacy-note{margin:0}
+.pn-top{max-width:1300px;margin:0 auto;padding:12px max(4vw,16px) 0}
+.pn-top .privacy-note{margin:0}
 </style>
 </head>
 <body>
@@ -59,6 +60,7 @@ button,select,input,textarea{font:inherit;color:inherit}
   <p class="mut small" id="saveNote" style="margin:0">Loading your practice history…</p>
 </header>
 
+<div class="pn-top"><aside class="privacy-note" aria-label="Privacy"><svg class="pn-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2z"/></svg><div class="pn-body"><p><strong>Your data stays on your device:</strong> Your entries are saved only in this browser, so you can come back to them. Nothing is sent to any server.</p><p class="pn-tip">Tip: you don't need real names. Use "Employee A" instead.</p><p class="pn-actions"><button type="button" class="pn-clear">Clear my data</button><a class="pn-link" href="privacy.html" target="_top">Privacy</a><span class="pn-done" role="status" aria-live="polite"></span></p></div></aside></div>
 <div class="wrap">
 <style>
 .side{display:flex;flex-direction:column;gap:12px}
@@ -75,7 +77,6 @@ button,select,input,textarea{font:inherit;color:inherit}
 .addf label{font-size:13px;font-weight:600}
 </style>
 <aside class="side">
-  <aside class="privacy-note" aria-label="Privacy"><svg class="pn-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2z"/></svg><div class="pn-body"><p><strong>Your data stays on your device:</strong> Your entries are saved only in this browser, so you can come back to them. Nothing is sent to any server.</p><p class="pn-tip">Tip: you don't need real names. Use "Employee A" instead.</p><p class="pn-actions"><button type="button" class="pn-clear">Clear my data</button><a class="pn-link" href="privacy.html" target="_top">Privacy</a><span class="pn-done" role="status" aria-live="polite"></span></p></div></aside>
   <select id="cat" aria-label="Filter by category"></select>
   <ul class="ql" id="ql"></ul>
   <button class="btn" id="addBtn">+ Add your own question</button>
@@ -108,6 +109,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .ctl select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:6px;animation:p 1s infinite}
 @keyframes p{50%{opacity:.25}}
+.claude-link{grid-column:1/-1;margin:0}.claude-link a{color:var(--acc)}
 #ans{grid-column:1/-1;width:100%;min-height:170px;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:16px;line-height:1.6;background:var(--soft);resize:vertical}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
 </style>
@@ -129,6 +131,7 @@ button,select,input,textarea{font:inherit;color:inherit}
     <button class="btn" id="clrBtn">Clear</button>
     <span class="small mut" id="micNote"></span>
   </div>
+  <p class="small mut claude-link" id="claudeLink" hidden>Want AI feedback and an improved version of your answer? <a href="https://claude.ai/artifact/SYNUVykz1vcsJbqqZK6aH7" target="_blank" rel="noopener">Open the Claude version ↗</a> It needs a Claude account, and your answers are then sent to Claude.</p>
   <textarea id="ans" aria-label="Your answer" placeholder="Press Start recording and speak — your words appear here. You can also type or fix the text before rating."></textarea>
 </section>
 <div class="nav"><button class="btn" id="prevBtn">← Previous question</button><button class="btn" id="nextBtn">Next question →</button></div>
@@ -165,7 +168,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 <div class="busy" id="busy" aria-live="polite">Your coach is reading the answer…</div>
 <section class="res" id="res" aria-live="polite">
   <div class="score">
-    <div><div class="big" id="sc">0<small>/10</small></div><div class="delta" id="delta"></div><div class="small mut" id="verdict"></div></div>
+    <div><div class="big" id="sc">0<small>/10</small></div><div class="delta" id="delta"></div><div class="small mut" id="verdict"></div><div class="small mut" id="how"></div></div>
     <div class="bars" id="bars"></div>
   </div>
   <div class="takes" id="takes"></div>
@@ -208,7 +211,10 @@ const BANK=[
 ['k2','Canada-specific','Tell me about working in a diverse, multicultural team.','Concrete example, what you learned, how you included others.']
 ].map(([id,cat,q,tip])=>({id,cat,q,tip}));
 
-const CL=(window.claude&&window.claude.use)?window.claude:{use:async()=>null};
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const CL=IN_CLAUDE?window.claude:{use:async()=>null};
+const CLAUDE_URL='https://claude.ai/artifact/SYNUVykz1vcsJbqqZK6aH7';
+let recLabel='● Start recording';
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S={custom:[],best:{}};let takes={};let cur=0,filter='All',viewTake=-1;
@@ -285,7 +291,7 @@ $('dur').onchange=()=>{if(!rec)resetClock()};
 function updRate(){$('rateBtn').disabled=rec||$('ans').value.trim().split(/\s+/).length<8}
 $('ans').addEventListener('input',()=>{if(!rec)committed=$('ans').value;updRate()});
 
-CL.use('dictation').then(d=>{dict=d;if(!d){$('micNote').textContent='Voice input isn’t available here — type your answer; the timer still runs.';return}
+CL.use('dictation').then(d=>{dict=d;if(!d){recLabel='● Start timer';if(!rec)$('recBtn').textContent=recLabel;$('ans').placeholder='Start the timer and type your answer as if you were speaking. Then press Rate my answer.';$('micNote').textContent='Voice input isn’t available here, so type your answer; the timer still runs.';return}
   d.onPartial(({text})=>{if(rec)$('ans').value=(committed+' '+text).trim()});
   d.onFinal(({text})=>{committed=(committed+' '+text).trim();$('ans').value=committed;updRate()});
   d.onState(({state})=>{if(state==='idle'&&rec)stopRec()});
@@ -305,7 +311,7 @@ async function stopRec(timeUp){
   if(dict){try{await dict.stop()}catch(e){}}
   $('ans').value=committed||$('ans').value;
   $('ring').classList.remove('rec');$('clockLbl').textContent=timeUp?'time’s up':`used ${fmt(usedSec)}`;
-  $('recBtn').textContent='● Start recording';updRate();
+  $('recBtn').textContent=recLabel;updRate();
 }
 $('clrBtn').onclick=()=>{if(rec)return;$('ans').value='';committed='';usedSec=0;updRate();resetClock()};
 
@@ -316,7 +322,7 @@ $('rateBtn').onclick=async()=>{
   await loadTakes(q.id);const prev=takes[q.id].at(-1);
   $('busy').classList.add('on');$('busy').textContent='Your coach is reading the answer…';$('rateBtn').disabled=true;
   try{
-    const sample=await CL.use('sample');if(!sample)throw{message:'AI rating isn’t available in this view.'};
+    const sample=await CL.use('sample');if(!sample){$('busy').classList.remove('on');await saveRating(q,a,localRate(q,a,prev,usedSec,total));return}
     const prompt=`You are an expert interview coach for the Canadian job market. Rate a candidate's spoken interview answer (it came from speech-to-text, so ignore small transcription errors and filler words).
 
 Question (${q.cat}): ${q.q}
@@ -336,18 +342,76 @@ progress: ${prev?'2-3 sentences comparing this take with the previous one: what 
 If the answer mentions personal details a Canadian employer may not ask about (age, family status, religion, health), add a gentle note to improve.`;
     const r=await sample.json(prompt,{modelTier:'default'});
     if(!r||typeof r.score!=='number')throw{message:'The coach returned an unexpected answer — try again.'};
-    const t={a,r,sec:usedSec,at:new Date().toLocaleString()};
-    takes[q.id].push(t);
-    if(S.best[q.id]==null||r.score>S.best[q.id])S.best[q.id]=r.score;
-    viewTake=-1;await saveTakes(q.id);await saveMain();
-    $('busy').classList.remove('on');render();showResults();
-    $('res').scrollIntoView({behavior:'smooth',block:'start'});
+    $('busy').classList.remove('on');await saveRating(q,a,r);
   }catch(e){
     const c=e&&e.code;
+    if(c==='not_granted'){$('busy').classList.remove('on');await saveRating(q,a,localRate(q,a,prev,usedSec,total));return}
     $('busy').innerHTML='<span class="err"></span>';$('busy').firstChild.textContent=c==='rate_limited'?'Too many ratings just now — wait a minute and try again.':c==='not_granted'?'AI rating was not allowed, so answers can’t be scored here.':(e&&e.message)||'Something went wrong — try again.';
     updRate();
   }
 };
+
+async function saveRating(q,a,r){
+  const t={a,r,sec:usedSec,at:new Date().toLocaleString()};
+  takes[q.id].push(t);
+  if(S.best[q.id]==null||r.score>S.best[q.id])S.best[q.id]=r.score;
+  viewTake=-1;await saveTakes(q.id);await saveMain();
+  render();showResults();updRate();
+  $('res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- quick check: rules only, runs in this browser, no AI ---------- */
+const STOP=new Set('a an the and or but if of to in on at for with about from by as is are was were be been being do does did have has had you your yours me my i we our they them their it its this that these those what when where why how who which tell describe give time would could can will should there here so than then just some most more any into over after before them how handle handled deal dealt share example situation walk through explain like give'.split(' '));
+const FILLERS=/\b(um+|uh+|erm|you know|basically|actually|literally|sort of|kind of|i mean)\b/gi;
+const CUE={
+  s:/\b(when i|at my (last|previous|current|old)|in my (last |previous |current |old )?(role|job|position|team)|we were|the situation|last year|a few (weeks|months|years) ago|while (i was )?working|during)\b/i,
+  t:/\b(my (goal|task|job|role|responsibility) was|i was (responsible|asked|tasked|in charge)|i needed to|i had to|we needed to|we had to|the goal was|the challenge was|the problem was)\b/i,
+  a:/\b(i (decided|started|set up|created|built|organi[sz]ed|led|spoke|met|called|asked|proposed|worked|reviewed|changed|trained|wrote|prepared|listened|scheduled|explained|introduced|reached out|took|focused|suggested|negotiated|analy[sz]ed|fixed|planned))\b/i,
+  r:/\b(as a result|the result|in the end|the outcome|which (led|meant)|this (led|meant|helped)|that (led|meant|helped)|resulted in|reduced|increased|improved|saved|cut|grew|achieved|delivered|on time|was promoted|got (good|positive) feedback)\b/i};
+const STAR_NAME={s:'Situation (where and when)',t:'Task (what you had to do)',a:'Action (what you did, with “I”)',r:'Result (what changed)'};
+const wordsOf=t=>(t.toLowerCase().match(/[a-zà-ÿ0-9'’%$]+/g)||[]);
+const c15=n=>Math.max(1,Math.min(5,Math.round(n)));
+function localRate(q,a,prev,sec,lim){
+  const w=wordsOf(a),n=w.length;
+  const qk=[...new Set(wordsOf(q.q).filter(x=>x.length>3&&!STOP.has(x)))];
+  const hit=qk.filter(k=>w.some(x=>x.startsWith(k.slice(0,5))));
+  const nums=(a.match(/\$\s?\d[\d,.]*|\d[\d,.]*\s?(%|percent|k\b)?/g)||[]).length;
+  const fill=(a.match(FILLERS)||[]).length,fillRate=n?fill/n*100:0;
+  const sents=a.split(/[.!?]+(\s|$)/).filter(x=>x&&x.trim().length>2).length||1,avg=n/sents;
+  const iC=w.filter(x=>/^i(’|')?(m|ve|d|ll)?$/.test(x)).length,weC=w.filter(x=>x==='we'||x==='our'||x==='us').length;
+  const star=['s','t','a','r'].filter(k=>CUE[k].test(a));
+  const story=/behavioural|situational/i.test(q.cat);
+  const ideal=lim*2.1; // about 125 words a minute
+  const ratio=qk.length?hit.length/qk.length:.6;
+  const c={};
+  c.structure=story?c15(1+star.length):c15(1+(sents>=3)+(sents>=5)+/\b(because|so that|that's why|that’s why|for example|for instance)\b/i.test(a)+(CUE.r.test(a)||/\b(this role|your team|your company|this company|here)\b/i.test(a)));
+  c.relevance=c15(1.5+ratio*4);
+  c.evidence=c15(1+Math.min(2,nums)+/\b(for example|for instance|specifically|one time|once)\b/i.test(a)+(iC>=3));
+  c.impact=c15(1+(CUE.r.test(a)?2:0)+Math.min(2,nums));
+  let d=5;if(n<ideal*.35)d-=2;else if(n<ideal*.6)d-=1;if(n>ideal*1.25)d-=1;if(fillRate>3)d-=1;if(fillRate>6)d-=1;if(avg>35)d-=1;
+  c.delivery=c15(d);
+  const sum=c.structure+c.relevance+c.evidence+c.impact+c.delivery;
+  const score=Math.max(1,Math.min(10,Math.round(sum/25*10)));
+  const good=[],fix=[];
+  if(story){if(star.length>=3)good.push('Clear STAR shape: the listener can follow the story.');star.length<4&&['s','t','a','r'].filter(k=>!star.includes(k)).slice(0,2).forEach(k=>fix.push('Add the '+STAR_NAME[k]+'.'))}
+  if(ratio>=.5)good.push('You stayed on the question.');else if(qk.length)fix.push('Tie your answer back to the question: '+qk.filter(k=>!hit.includes(k)).slice(0,3).join(', ')+'.');
+  if(nums)good.push('You used numbers, which makes your results believable.');else fix.push('Add one number to show the result (time saved, %, people, $).');
+  if(weC>iC&&weC>=3)fix.push('You said “we” more than “I”. Say what you did yourself.');else if(iC>=3)good.push('You made your own part clear.');
+  if(fillRate>3)fix.push('Cut the filler words (you used '+fill+').');
+  if(n<ideal*.6)fix.push('This is short for '+fmt(lim)+'. Add a concrete example (aim for about '+Math.round(ideal*.8)+' words).');
+  else if(n>ideal*1.25)fix.push('This is long for '+fmt(lim)+'. Tighten it to about '+Math.round(ideal)+' words.');
+  else good.push('Good length for '+fmt(lim)+'.');
+  if(q.notes){const miss=q.notes.split(/[,;\n]+/).map(x=>x.trim()).filter(x=>x&&!wordsOf(x).filter(y=>y.length>3&&!STOP.has(y)).some(k=>w.some(z=>z.startsWith(k.slice(0,5)))));if(miss.length)fix.push('You didn’t mention: '+miss.slice(0,3).join('; ')+'.')}
+  if(/\b(my age|years old|i'?m (married|single|pregnant)|my (wife|husband|kids|children|religion)|pregnan|church|mosque|synagogue|temple|my (health|illness|disability))\b/i.test(a))fix.push('You shared personal details (age, family, religion or health). Canadian employers can’t ask about these, and you don’t need to bring them up.');
+  if(!good.length)good.push('You gave a full answer to build on.');
+  const verdict=score>=8?'Strong answer. Polish the details.':score>=6?'Solid base. A few fixes will lift it.':score>=4?'Good start. Add structure and one concrete example.':'Needs work. Tell one real example from start to result.';
+  const improved=story?'Situation: where you were and what was going on, in one sentence.\nTask: what you were responsible for.\nAction: two or three things you did, starting with “I”.\nResult: what changed, with a number if you have one.\nLink: what you learned, or why it matters for this role.'
+    :'Answer: one clear sentence that answers the question.\nWhy: one or two reasons.\nExample: one specific moment that proves it.\nResult: what changed, with a number if you have one.\nLink: why this matters for this role.';
+  let progress=null;
+  if(prev){const up=CRIT.filter(([k])=>c[k]>((prev.r.criteria||{})[k]||0)).map(([,l])=>l),dn=CRIT.filter(([k])=>c[k]<((prev.r.criteria||{})[k]||0)).map(([,l])=>l);
+    progress='Score '+prev.r.score+' → '+score+'.'+(up.length?' Better: '+up.join(', ')+'.':'')+(dn.length?' Slipped: '+dn.join(', ')+'.':'')}
+  return {mode:'quick',score,criteria:c,verdict,strengths:good.slice(0,3),improve:fix.slice(0,3),improved,progress};
+}
 
 /* ---------- results ---------- */
 function showResults(){
@@ -360,12 +424,13 @@ function showResults(){
   $('delta').className='delta '+(d>0?'up':d<0?'down':'');
   $('delta').textContent=d==null?'First take':d===0?'Same as last take':(d>0?'▲ +':'▼ ')+d+' vs take '+i;
   $('verdict').textContent=r.verdict||'';
+  $('how').textContent=r.mode==='quick'?'Quick check in your browser: rules, not AI.':'';
   $('bars').innerHTML=CRIT.map(([k,l])=>{const v=Math.max(0,Math.min(5,+(r.criteria||{})[k]||0));const pv=p?+(p.r.criteria||{})[k]||0:null;return `<div class="bar"><span>${esc(l)}</span><i><em style="width:${v*20}%"></em></i><span>${v}${pv!=null&&pv!==v?`<sup class="${v>pv?'up':'down'}">${v>pv?'↑':'↓'}</sup>`:''}</span></div>`}).join('');
   $('takes').innerHTML='<span class="small mut">Takes:</span>'+T.map((x,j)=>`<button data-t="${j}" aria-pressed="${j===i}">Take ${j+1} · ${esc(x.r.score)}/10</button>`).join('');
   const cards=[];
   if(p)cards.push(card(`Take ${i} · before`,p.a,`${p.r.score}/10`,''));
   cards.push(card(`Take ${i+1} · your answer`,t.a,`${r.score}/10${t.sec?' · '+fmt(t.sec):''}`,p?'new':''));
-  cards.push(card('Improved answer',r.improved,'Coach version','',true));
+  cards.push(r.mode==='quick'?card('Outline for your next take',r.improved,'Template','',true):card('Improved answer',r.improved,'Coach version','',true));
   $('cmp').innerHTML=cards.join('');
   $('cmp').style.gridTemplateColumns=cards.length===3?'repeat(auto-fit,minmax(260px,1fr))':'';
   $('good').innerHTML=(r.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('');
@@ -377,6 +442,11 @@ $('takes').addEventListener('click',e=>{const b=e.target.closest('button[data-t]
 $('cmp').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const q=curQ(),T=takes[q.id],t=T[viewTake<0?T.length-1:viewTake];navigator.clipboard.writeText(t.r.improved||'').then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')});
 $('againBtn').onclick=()=>{$('ans').value='';committed='';usedSec=0;updRate();resetClock();$('stage').scrollIntoView({behavior:'smooth'});$('recBtn').focus()};
 
+if(!IN_CLAUDE&&CLAUDE_URL)$('claudeLink').hidden=false;
+if(IN_CLAUDE){const pb=document.querySelector('.privacy-note .pn-body');if(pb){const ps=pb.querySelectorAll('p');
+  ps[0].innerHTML='<strong>What happens to your data:</strong> When you press Rate my answer, your answer and the question are sent to Claude, Anthropic’s AI, through your own Claude account, to score it and suggest a stronger version. If voice input is offered, your speech also goes through Claude to become text. Your takes are saved only for you. Nothing else leaves your browser.';
+  ps[1].textContent='Please don’t enter names or personal information about real people.'}
+  document.querySelectorAll('a[href="privacy.html"]').forEach(a=>a.href='https://basseldayoub.github.io/privacy.html')}
 fillCats();init().then(()=>loadTakes(curQ().id)).then(showResults);
 }
 </script>
