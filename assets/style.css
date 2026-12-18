@@ -251,3 +251,17 @@ a.stat-link:hover .stat-arrow { margin-left: 3px; }
 .testimonials-more { text-align: center; margin-top: 1.2rem; font-size: 14px; }
 .testimonials-more a { font-weight: 500; text-decoration: none; }
 .testimonials-more a:hover { text-decoration: underline; }
+
+/* Privacy notes */
+.privacy-page h2 { margin-top: 2.4rem; }
+.privacy-page .updated { font-size: 13.5px; color: var(--muted); margin-top: 0.6rem; }
+.privacy-page ul { padding-left: 1.2rem; line-height: 1.8; }
+.privacy-table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 0.4rem; }
+.privacy-table th, .privacy-table td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(0,0,0,0.08); line-height: 1.55; }
+.privacy-table th { font-weight: 500; font-size: 13px; color: var(--muted); }
+.privacy-table td:first-child { font-weight: 500; width: 45%; }
+@media (max-width: 520px) {
+  .privacy-table thead { display: none; }
+  .privacy-table tr { display: block; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
+  .privacy-table td { display: block; width: auto !important; padding: 2px 0; border: 0; }
+}

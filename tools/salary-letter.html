@@ -281,6 +281,22 @@
   .action-btn.copied { background: var(--green-light); border-color: var(--green-border); color: var(--green-dark); }
 
   .tool-footer { margin-top: 1.5rem; text-align: center; font-size: 11.5px; color: var(--text-muted); font-weight: 300; }
+
+/* Privacy notes */
+.privacy-note{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border:1px solid rgba(100,116,139,.28);border-radius:10px;background:rgba(100,116,139,.07);font-size:13px;line-height:1.5;text-align:left;font-weight:400;letter-spacing:normal;text-transform:none}
+.privacy-note .pn-icon{flex:none;width:14px;height:14px;margin-top:3px;opacity:.7}
+.privacy-note .pn-body{min-width:0}
+.privacy-note p{margin:0}
+.privacy-note .pn-tip{margin-top:4px;opacity:.8}
+.privacy-note .pn-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
+.privacy-note .pn-link{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.privacy-note .pn-clear{min-height:0;height:auto;width:auto;margin:0;box-shadow:none;font:inherit;font-size:12px;line-height:1.4;padding:3px 10px;border:1px solid rgba(100,116,139,.45);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+.privacy-note .pn-clear:hover{background:rgba(100,116,139,.12)}
+.privacy-note .pn-clear:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.privacy-note .pn-clear:disabled{opacity:.5;cursor:default}
+.privacy-note .pn-done{font-size:12px;font-weight:600}
+.privacy-note .pn-done:empty{display:none}
+@media print{.privacy-note{display:none!important}}
 </style>
 </head>
 <body>
@@ -303,6 +319,8 @@
         <h2>Employee details</h2>
       </div>
       <div class="form-body">
+
+        <aside class="privacy-note" aria-label="Privacy"><svg class="pn-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2z"/></svg><div class="pn-body"><p><strong>Private by design:</strong> Everything you enter stays in your browser. Nothing is saved or sent to any server. Close the page and it's gone.</p><p class="pn-tip">Tip: you don't need real names. Use "Employee A" instead.</p><p class="pn-actions"><a class="pn-link" href="../privacy.html" target="_top">Privacy</a></p></div></aside>
 
         <div class="field-row">
           <div class="field">
