@@ -233,3 +233,21 @@ a.stat-link:hover .stat-arrow { margin-left: 3px; }
   .flow { flex-direction: column; gap: 28px; }
   .flow li + li::before { content: '↓'; content: '↓' / ''; left: 50%; top: -25px; transform: translateX(-50%); }
 }
+
+/* Testimonials */
+.testimonials-intro { font-size: 14.5px; color: var(--muted); margin: -0.5rem 0 1.2rem; }
+.testimonial { display: flex; flex-direction: column; align-items: flex-start; }
+.testimonial .initials {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%; margin-bottom: 12px;
+  background: var(--green-soft); color: var(--green-ink); border: 1px solid var(--green-line);
+  font-size: 13px; font-weight: 500; letter-spacing: 0.04em;
+}
+.testimonial blockquote { font-size: 14.5px; font-style: italic; font-weight: 300; color: #555; line-height: 1.7; }
+.testimonial figcaption { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; }
+.testimonial .t-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+.testimonial .t-title { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.testimonial .t-context { font-size: 12.5px; color: var(--faint); line-height: 1.5; }
+.testimonials-more { text-align: center; margin-top: 1.2rem; font-size: 14px; }
+.testimonials-more a { font-weight: 500; text-decoration: none; }
+.testimonials-more a:hover { text-decoration: underline; }
